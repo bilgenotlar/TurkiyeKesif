@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Türkiye Keşif Oyunu — Macera ve Strateji Sürümü</title>
+<style>
+  :root {
+    --wood-dark: #2c1e16;
+    --wood-mid: #3e2b20;
+    --felt-bg: #23382c;
+    --parchment: #f7f1e3;
+    --ink: #2c241b;
+    --blue-player: #1d63b8;
+    --red-player: #c2362b;
+    --gold: #d4a038;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: radial-gradient(circle at center, #3b281d 0%, #1c120c 100%);
+    color: var(--parchment);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  /* ÜST SKOR VE KONTROL ÇUBUĞU */
+  header {
+    background: linear-gradient(180deg, #241811 0%, #1a110c 100%);
+    border-bottom: 2px solid #523929;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    z-index: 20;
+  }
+
+  .brand h1 { font-size: 1.12rem; letter-spacing: 0.5px; color: #f3d085; }
+  .brand span { font-size: 0.7rem; color: #b8a58e; }
+
+  .scoreboard { display: flex; align-items: stretch; gap: 10px; flex-wrap: wrap; }
+
+  .player-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 6px 11px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.06);
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+    min-width: 245px;
+  }
+
+  .player-card.active-blue {
+    background: rgba(29, 99, 184, 0.25);
+    border-color: #5ca2f5;
+    box-shadow: 0 0 15px rgba(29, 99, 184, 0.5);
+  }
+
+  .player-card.active-red {
+    background: rgba(194, 54, 43, 0.25);
+    border-color: #f2746b;
+    box-shadow: 0 0 15px rgba(194, 54, 43, 0.5);
+  }
+
+  .pawn-dot {
+    width: 15px; height: 15px; border-radius: 50%;
+    border: 2px solid #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    flex-shrink: 0; margin-top: 3px;
+  }
+  .pawn-blue { background: var(--blue-player); }
+  .pawn-red { background: var(--red-player); }
+
+  .player-header-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.7rem;
+    flex-wrap: wrap;
+  }
+  .rank-tag {
+    background: rgba(212, 160, 56, 0.22);
+    border: 1px solid #d4a038;
+    color: #f6d78b;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-size: 0.63rem;
+    font-weight: 700;
+  }
+  .shield-tag {
+    background: #2d8a56;
+    color: #fff;
+    padding: 1px 5px;
+    border-radius: 6px;
+    font-size: 0.62rem;
+    font-weight: 700;
+  }
+
+  .score-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .score-val { font-size: 1.18rem; font-weight: 800; color: #fff; line-height: 1.15; }
+  .player-meta { font-size: 0.68rem; color: #e2d1b7; font-weight: 600; }
+  .player-meta span { color: #f3d085; }
+
+  /* TAKTİK ÇANTAM (GİZLİ VE AÇIK EL KARTLARI) */
+  .hand-cards {
+    display: flex;
+    gap: 5px;
+    margin-top: 4px;
+    flex-wrap: wrap;
+    min-height: 22px;
+    align-items: center;
+  }
+  .hand-empty {
+    font-size: 0.63rem;
+    color: #9e8d77;
+    font-style: italic;
+  }
+  .hand-card-chip {
+    background: linear-gradient(180deg, #4b2875 0%, #2d164a 100%);
+    border: 1px solid #c596f7;
+    color: #f3e4ff;
+    font-size: 0.64rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 7px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .hand-card-chip:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 8px rgba(197, 150, 247, 0.7);
+  }
+  .hand-card-chip.disabled-chip {
+    opacity: 0.55;
+    pointer-events: none;
+  }
+  .hand-card-secret {
+    background: rgba(58, 43, 32, 0.85);
+    border: 1px dashed #9e8569;
+    color: #d6c3ab;
+    font-size: 0.63rem;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .badges-strip {
+    display: flex;
+    gap: 4px;
+    margin-top: 3px;
+    flex-wrap: wrap;
+  }
+  .mini-badge {
+    font-size: 0.6rem;
+    background: linear-gradient(180deg, #f3d085, #c99228);
+    color: #211609;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-weight: 800;
+  }
+
+  .turn-banner {
+    background: #f7f1e3;
+    color: var(--ink);
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.86rem;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+    text-align: center;
+    min-width: 195px;
+    align-self: center;
+  }
+
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  .referee-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid #634635;
+    color: #efe5d6;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .referee-pill input { accent-color: #d4a038; cursor: pointer; }
+
+  .remaining-badge {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid #634635;
+    color: #f3d085;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  button {
+    cursor: pointer; border: none; border-radius: 8px;
+    padding: 7px 12px; font-weight: 700; font-size: 0.8rem;
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+  button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-gold { background: linear-gradient(180deg, #e5b34b, #c58f24); color: #1f160a; }
+  .btn-dark { background: #3b291e; color: #f3e6d3; border: 1px solid #634635; }
+  .btn-green { background: #2d8a56; color: #fff; }
+  .btn-red { background: #b8372c; color: #fff; }
+  .btn-pass { background: #7a3e26; color: #ffe6db; border: 1px solid #b56545; }
+
+  /* FİZİKİ OYUN MASASI */
+  .table-surface {
+    flex: 1;
+    margin: 12px;
+    border-radius: 18px;
+    background: radial-gradient(circle at 50% 45%, rgba(49, 82, 63, 0.9) 0%, rgba(26, 46, 35, 0.98) 100%);
+    border: 10px solid #4a3222;
+    box-shadow: inset 0 0 60px rgba(0,0,0,0.65), 0 12px 30px rgba(0,0,0,0.7);
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 14px;
+    padding: 14px;
+    position: relative;
+    align-items: start;
+  }
+
+  @media (max-width: 1120px) {
+    .table-surface { grid-template-columns: 1fr; }
+  }
+
+  /* SOL KART ALANI */
+  .cards-zone {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    background: rgba(0,0,0,0.24);
+    border: 1px dashed rgba(255,255,255,0.18);
+    border-radius: 14px;
+    padding: 12px;
+  }
+
+  .zone-title {
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #d8c8b4;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .decks-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .deck-column {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .deck-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .deck-stack {
+    position: relative;
+    aspect-ratio: 2 / 3;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: transform 0.25s ease;
+    box-shadow: -2px 2px 0 #d9cbb8, -4px 4px 0 #bfa98e, -6px 6px 10px rgba(0,0,0,0.55);
+  }
+  .deck-stack:hover { transform: translateY(-3px) scale(1.02); }
+  .deck-stack.disabled-deck { opacity: 0.45; pointer-events: none; }
+  .deck-stack img {
+    width: 100%; height: 100%; object-fit: cover;
+    border-radius: 9px; border: 1.5px solid #e6d5bc;
+  }
+  .deck-badge {
+    position: absolute;
+    bottom: 5px; left: 50%; transform: translateX(-50%);
+    background: rgba(28, 19, 13, 0.9);
+    color: #f5d388;
+    font-size: 0.62rem; font-weight: 700;
+    padding: 2px 6px; border-radius: 8px;
+    white-space: nowrap; border: 1px solid #d4a038;
+  }
+  .deck-badge.action-badge {
+    background: rgba(54, 29, 82, 0.92);
+    color: #e4c7ff;
+    border-color: #b482e8;
+  }
+
+  .slot-box {
+    aspect-ratio: 2 / 3;
+    border-radius: 9px;
+    border: 1.5px dashed rgba(255,255,255,0.22);
+    background: rgba(0,0,0,0.18);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+
+  /* 3B KART ANİMASYONU */
+  .card-3d-wrapper {
+    width: 100%; height: 100%;
+    perspective: 1100px;
+    cursor: pointer;
+  }
+
+  .card-3d-inner {
+    position: relative; width: 100%; height: 100%;
+    transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-style: preserve-3d;
+  }
+
+  .card-3d-inner.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden;
+    border-radius: 11px; overflow: hidden;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.55);
+    background: #f5eedc;
+  }
+  .card-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card-face.back { transform: rotateY(180deg); }
+
+  @keyframes dealCard {
+    0% { opacity: 0; transform: translateX(-45px) scale(0.84) rotate(-5deg); }
+    100% { opacity: 1; transform: translateX(0) scale(1) rotate(0deg); }
+  }
+  .deal-anim { animation: dealCard 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+  /* AKTİF SORU KARTI VE ZORLUK MÜHRÜ */
+  .question-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .active-question-slot {
+    width: 200px;
+    aspect-ratio: 2 / 3;
+    border-radius: 13px;
+    border: 3px dashed rgba(255,255,255,0.25);
+    background: rgba(0,0,0,0.2);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .active-question-slot.lvl-kolay {
+    border: 3px solid #38b068;
+    box-shadow: 0 0 18px rgba(56, 176, 104, 0.45);
+  }
+  .active-question-slot.lvl-orta {
+    border: 3px solid #e69526;
+    box-shadow: 0 0 18px rgba(230, 149, 38, 0.5);
+  }
+  .active-question-slot.lvl-zor {
+    border: 3px solid #d93829;
+    box-shadow: 0 0 20px rgba(217, 56, 41, 0.55);
+  }
+
+  .difficulty-ribbon {
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 8;
+    padding: 3px 12px;
+    border-radius: 12px;
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    color: #fff;
+    white-space: nowrap;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+    border: 1.5px solid #fff;
+  }
+  .ribbon-kolay { background: #268c4f; }
+  .ribbon-orta  { background: #cf7b15; }
+  .ribbon-zor   { background: #b8281c; }
+
+  .hint-text {
+    font-size: 0.78rem;
+    color: #efe5d6;
+    text-align: center;
+    line-height: 1.45;
+    background: rgba(0,0,0,0.32);
+    padding: 8px 10px;
+    border-radius: 8px;
+    width: 100%;
+    min-height: 58px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .action-buttons {
+    display: flex; gap: 8px; width: 100%; justify-content: center; flex-wrap: wrap;
+  }
+
+  /* SAĞ HARİTA TAHTASI VE 0-1000 PUAN BAREMLERİ */
+  .board-zone {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #efe6d5;
+    color: var(--ink);
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+    border: 4px solid #cbb89d;
+  }
+
+  .board-header {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  }
+  .board-header h2 { font-size: 0.9rem; color: #3d2e1e; }
+
+  .map-stage-row {
+    display: grid;
+    grid-template-columns: 62px 1fr 62px;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 720px) {
+    .map-stage-row {
+      grid-template-columns: 54px 1fr 54px;
+      gap: 5px;
+    }
+  }
+
+  /* SOL VE SAĞ 0-1000 YÜRÜYÜŞ BAREMİ */
+  .score-track {
+    position: relative;
+    border-radius: 12px;
+    background: rgba(44, 30, 22, 0.06);
+    border: 1.5px solid rgba(92, 70, 48, 0.22);
+    min-height: 360px;
+    overflow: visible;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .score-track.active-track-blue {
+    border-color: rgba(29, 99, 184, 0.55);
+    box-shadow: inset 0 0 12px rgba(29, 99, 184, 0.14);
+  }
+
+  .score-track.active-track-red {
+    border-color: rgba(194, 54, 43, 0.55);
+    box-shadow: inset 0 0 12px rgba(194, 54, 43, 0.14);
+  }
+
+  .track-axis {
+    position: absolute;
+    top: 18px;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 4px;
+    border-radius: 999px;
+    background: rgba(61, 46, 30, 0.14);
+  }
+
+  .track-milestone {
+    position: absolute;
+    left: 0;
+    right: 0;
+    transform: translateY(50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .track-milestone::before {
+    content: '';
+    position: absolute;
+    left: 14%;
+    right: 14%;
+    height: 1px;
+    background: rgba(61, 46, 30, 0.14);
+  }
+
+  .track-tick-label {
+    position: relative;
+    z-index: 1;
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: rgba(44, 36, 27, 0.34);
+    background: rgba(239, 230, 213, 0.9);
+    padding: 0 4px;
+    border-radius: 4px;
+    line-height: 1.15;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .track-milestone.goal-1000 .track-tick-label {
+    color: rgba(145, 98, 16, 0.65);
+    border: 1px solid rgba(212, 160, 56, 0.35);
+  }
+
+  .track-milestone.goal-1000.reached .track-tick-label {
+    color: #261808;
+    background: linear-gradient(180deg, #fff3c4 0%, #f2c45a 100%);
+    border-color: #b88318;
+    box-shadow: 0 0 12px rgba(242, 196, 90, 0.95);
+  }
+
+  /* PİYON VE ALTIN PARLAMA */
+  .track-pawn {
+    position: absolute;
+    left: 50%;
+    transform: translate(-50%, 50%);
+    z-index: 8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transition: bottom 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .track-pawn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 42px;
+    height: 42px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 215, 90, 0.82) 0%, rgba(212, 160, 56, 0.32) 55%, transparent 75%);
+    box-shadow: 0 0 16px rgba(245, 196, 66, 0.9);
+    z-index: -1;
+  }
+
+  @keyframes pawnPulse {
+    0% { transform: translate(-50%, 50%) scale(1); }
+    45% { transform: translate(-50%, 50%) scale(1.18); }
+    100% { transform: translate(-50%, 50%) scale(1); }
+  }
+
+  .track-pawn.pulse {
+    animation: pawnPulse 0.55s ease;
+  }
+
+  .track-pawn-token {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2.5px solid #fff;
+    box-shadow: 0 0 0 2px #e5b34b, 0 4px 10px rgba(0,0,0,0.45);
+  }
+
+  .track-pawn.blue .track-pawn-token {
+    background: var(--blue-player);
+  }
+
+  .track-pawn.red .track-pawn-token {
+    background: var(--red-player);
+  }
+
+  .track-pawn-value {
+    background: linear-gradient(180deg, #fff3c4 0%, #f2c45a 100%);
+    color: #261808;
+    border: 1.5px solid #b88318;
+    border-radius: 8px;
+    padding: 1px 6px;
+    font-size: 0.68rem;
+    font-weight: 900;
+    line-height: 1.2;
+    white-space: nowrap;
+    box-shadow: 0 0 10px rgba(242, 196, 90, 0.85), 0 2px 5px rgba(0,0,0,0.3);
+  }
+
+  /* HARİTA ÇERÇEVESİ */
+  .map-frame {
+    position: relative;
+    width: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid #b5a184;
+    background: #e8dec8;
+    line-height: 0;
+  }
+
+  .map-frame.cursor-blue {
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='42' viewBox='0 0 34 42'><path d='M17 2 C9 2 4 8 4 15 C4 24 17 39 17 39 C17 39 30 24 30 15 C30 8 25 2 17 2 Z' fill='%231d63b8' stroke='white' stroke-width='2.5'/><circle cx='17' cy='14' r='5' fill='white'/></svg>") 17 39, pointer;
+  }
+  .map-frame.cursor-red {
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='42' viewBox='0 0 34 42'><path d='M17 2 C9 2 4 8 4 15 C4 24 17 39 17 39 C17 39 30 24 30 15 C30 8 25 2 17 2 Z' fill='%23c2362b' stroke='white' stroke-width='2.5'/><circle cx='17' cy='14' r='5' fill='white'/></svg>") 17 39, pointer;
+  }
+  .map-frame.cursor-default {
+    cursor: default;
+  }
+
+  .map-frame img {
+    width: 100%;
+    height: auto;
+    display: block;
+    pointer-events: none;
+  }
+
+  /* BÖLGE DARALTMA (UYDU SPOTU) VE SİS BULUTU EFEKTİ */
+  .region-spotlight {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+    display: none;
+    transition: opacity 0.4s ease;
+  }
+
+  .fog-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+    display: none;
+    background:
+      radial-gradient(circle at 28% 45%, rgba(235, 240, 245, 0.88) 0%, rgba(215, 224, 232, 0.72) 35%, transparent 65%),
+      radial-gradient(circle at 72% 52%, rgba(235, 240, 245, 0.88) 0%, rgba(215, 224, 232, 0.72) 38%, transparent 70%);
+    backdrop-filter: blur(2.5px);
+  }
+  .fog-badge {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(34, 49, 63, 0.9);
+    color: #fff;
+    padding: 5px 14px;
+    border-radius: 16px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    line-height: 1.3;
+    border: 1.5px solid #9dc3e6;
+  }
+
+  /* HARİTA ÜZERİNDEKİ OK UÇLU SABİT PİYONLAR */
+  .pin {
+    position: absolute;
+    transform: translate(-50%, calc(-100% - 10px));
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-size: 0.73rem; font-weight: 800; color: #fff;
+    line-height: 1.2;
+    white-space: nowrap;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+    border: 2px solid #fff;
+    pointer-events: none;
+    z-index: 6;
+    animation: popPin 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .pin::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -9px;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-top: 9px solid #fff;
+  }
+
+  .pin::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -14px;
+    transform: translateX(-50%);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: inherit;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px rgba(0,0,0,0.45);
+  }
+
+  .pin.blue { background: var(--blue-player); }
+  .pin.red { background: var(--red-player); }
+  .pin.guess-wrong { background: #4a4a4a; }
+  .pin.compass { background: #d48817; }
+
+  @keyframes popPin {
+    0% { transform: translate(-50%, calc(-100% - 22px)) scale(0.4); opacity: 0; }
+    100% { transform: translate(-50%, calc(-100% - 10px)) scale(1); opacity: 1; }
+  }
+
+  /* SAĞ ALT BÜYÜTEÇ BUTONU VE MERCEĞİ */
+  .magnifier-toggle {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    z-index: 15;
+    background: rgba(36, 24, 17, 0.92);
+    color: #f7e7ce;
+    border: 2px solid #d4a038;
+    border-radius: 24px;
+    padding: 7px 14px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.2;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+  }
+  .magnifier-toggle.active {
+    background: #d4a038;
+    color: #1c120c;
+  }
+
+  .magnifier-lens {
+    position: absolute;
+    width: 175px;
+    height: 175px;
+    border-radius: 50%;
+    border: 4px solid #3b291e;
+    box-shadow:
+      0 0 0 2px #f3d085,
+      0 10px 26px rgba(0,0,0,0.55),
+      inset 0 0 18px rgba(0,0,0,0.25);
+    background-image: url('gorseller/TKO_Harita.jpeg');
+    background-repeat: no-repeat;
+    pointer-events: none;
+    display: none;
+    z-index: 12;
+    transform: translate(-50%, -50%);
+  }
+
+  .magnifier-lens::after {
+    content: '+';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    color: rgba(194, 54, 43, 0.75);
+    font-size: 1.2rem;
+    font-weight: 900;
+  }
+
+  /* SÜRPRİZ / ROZET BİLDİRİM PENCERESİ (TOAST) */
+  .event-toast {
+    position: fixed;
+    top: 78px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: linear-gradient(180deg, #2d1e15 0%, #1b110b 100%);
+    color: #f7e8c8;
+    border: 2px solid #e5b34b;
+    padding: 10px 20px;
+    border-radius: 14px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.65);
+    z-index: 90;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.35s ease;
+    text-align: center;
+  }
+  .event-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* MODALLAR */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(15, 10, 7, 0.84);
+    display: none; align-items: center; justify-content: center;
+    z-index: 100; padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal-card {
+    background: var(--parchment); color: var(--ink);
+    border-radius: 16px; padding: 24px;
+    max-width: 500px; width: 100%; text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+    border: 4px solid #c9b393;
+  }
+
+  .draw-arena { display: flex; justify-content: space-around; margin: 20px 0; }
+  .draw-box { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .draw-token {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: #fff; border: 3px solid #3b291e;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.9rem; font-weight: 900; box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+  }
+
+  .zoom-container {
+    display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; align-items: center;
+  }
+  .zoom-card-box { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .zoom-card-box img {
+    max-height: 72vh; max-width: 42vw; border-radius: 14px;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.75); border: 3px solid #f0dfc4;
+  }
+  @media (max-width: 768px) {
+    .zoom-card-box img { max-width: 82vw; max-height: 55vh; }
+  }
+</style>
+</head>
+<body>
+
+<div id="event-toast" class="event-toast"></div>
+
+<header>
+  <div class="brand">
+    <h1>TÜRKİYE KEŞİF OYUNU</h1>
+    <span>Hedef: 1000 Puan • Kolay: 100p | Orta: 150p | Zor: 200p</span>
+  </div>
+
+  <div class="scoreboard">
+    <!-- MAVİ OYUNCU KARTI -->
+    <div id="card-blue" class="player-card">
+      <span class="pawn-dot pawn-blue"></span>
+      <div style="flex:1;">
+        <div class="player-header-row">
+          <strong style="opacity:0.9;">MAVİ</strong>
+          <span id="rank-blue" class="rank-tag">Çırak Gezgin</span>
+          <span id="shield-blue" class="shield-tag" style="display:none;">Kalkan</span>
+        </div>
+        <div class="score-row">
+          <div id="score-blue" class="score-val">0</div>
+          <div class="player-meta">Şehir: <span id="cities-blue">0</span> • Çekme Hakkı: <span id="tokens-blue">2</span></div>
+        </div>
+        <div id="hand-blue" class="hand-cards"></div>
+        <div id="badges-blue" class="badges-strip"></div>
+      </div>
+    </div>
+
+    <div id="turn-banner" class="turn-banner">Sıra Kurası Bekleniyor</div>
+
+    <!-- KIRMIZI OYUNCU KARTI -->
+    <div id="card-red" class="player-card">
+      <span class="pawn-dot pawn-red"></span>
+      <div style="flex:1;">
+        <div class="player-header-row">
+          <strong style="opacity:0.9;">KIRMIZI</strong>
+          <span id="rank-red" class="rank-tag">Çırak Gezgin</span>
+          <span id="shield-red" class="shield-tag" style="display:none;">Kalkan</span>
+        </div>
+        <div class="score-row">
+          <div id="score-red" class="score-val">0</div>
+          <div class="player-meta">Şehir: <span id="cities-red">0</span> • Çekme Hakkı: <span id="tokens-red">2</span></div>
+        </div>
+        <div id="hand-red" class="hand-cards"></div>
+        <div id="badges-red" class="badges-strip"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <span id="remaining-cards" class="remaining-badge">Kalan Kart: 9</span>
+    <button id="btn-sound" class="btn-dark" onclick="toggleSound()">Ses: Açık</button>
+    <label class="referee-pill" title="İşaretlenirse puanı bilgisayar değil, öğretmen veya hakem onaylar">
+      <input type="checkbox" id="referee-mode"> Öğretmen Kontrolü
+    </label>
+    <button class="btn-dark" onclick="resetGame()">Yeni Oyun</button>
+  </div>
+</header>
+
+<main class="table-surface">
+  <!-- SOL ALAN: İKİ AYRI DESTE VE AKTİF SORU KARTI -->
+  <section class="cards-zone">
+    <div class="decks-grid">
+      <!-- 1A. ZORLUK DESTESİ -->
+      <div class="deck-column">
+        <div class="zone-title" style="width:100%;">
+          <span>1. Soru Çek</span>
+          <span id="diff-count">6</span>
+        </div>
+        <div class="deck-pair">
+          <div id="diff-deck-btn" class="deck-stack" onclick="drawDifficultyCard()" title="Soru kartı açmak için tıklayın">
+            <img src="gorseller/TKO_Kart_Arka.jpeg" alt="Zorluk Destesi">
+            <span class="deck-badge">Kart Çek</span>
+          </div>
+          <div id="diff-slot" class="slot-box">
+            <span style="font-size:0.65rem; color:#cbbba4; text-align:center; padding:4px;">Seviye</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1B. AKSİYON DESTESİ -->
+      <div class="deck-column">
+        <div class="zone-title" style="width:100%;">
+          <span>2. Taktik Çek</span>
+          <span id="act-count">10</span>
+        </div>
+        <div class="deck-pair">
+          <div id="act-deck-btn" class="deck-stack" onclick="drawActionCard()" title="Çekilen taktik kartı gizlice çantanıza eklenir; sıranızda yalnızca siz görebilirsiniz">
+            <img src="gorseller/TKO_Kart_Arka.jpeg" alt="Aksiyon Destesi">
+            <span class="deck-badge action-badge">Çantaya Al</span>
+          </div>
+          <div id="act-slot" class="slot-box">
+            <span style="font-size:0.65rem; color:#cbbba4; text-align:center; padding:4px;">Gizli Çekim</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="zone-title" style="margin-top:2px;">
+      <span>3. Aktif Soru Kartı</span>
+      <span id="current-points-badge" style="font-size:0.74rem; color:#f3d085; font-weight:800;">Değer: —</span>
+    </div>
+
+    <div class="question-stage">
+      <div id="question-slot" class="active-question-slot">
+        <span style="font-size:0.78rem; color:#cbbba4; text-align:center; padding:14px;">Sıranızda kart açmak için <b>Kart Çek</b> destesine tıklayın</span>
+      </div>
+
+      <div id="game-hint" class="hint-text">
+        Kart havuzu yükleniyor...
+      </div>
+
+      <div class="action-buttons">
+        <button id="btn-pass" class="btn-pass" onclick="passTurn()" disabled title="Tahmin yapmadan sırayı salar">Pas Geç</button>
+        <button id="btn-flip" class="btn-dark" onclick="toggleCardFlip()" disabled title="Cevap verildikten sonra aktif olur">Kartı Çevir</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SAĞ ALAN: 0-1000 PUAN YOLLARI VE TÜRKİYE HARİTASI -->
+  <section class="board-zone">
+    <div class="board-header">
+      <h2>TÜRKİYE KEŞİF HARİTASI — Piyonunuzu Tahmin Ettiğiniz İlin Üzerine Bırakın</h2>
+      <span style="font-size:0.76rem; color:#6b5842; font-weight:600;">1000 puana ilk ulaşan veya kartlar bittiğinde önde olan kazanır</span>
+    </div>
+
+    <div class="map-stage-row">
+      <!-- SOL BAREM: MAVİ OYUNCU (0 -> 1000) -->
+      <div id="track-blue" class="score-track" title="Mavi Oyuncu Puan Yolu (0 - 1000)">
+        <div class="track-axis"></div>
+        <div id="milestones-blue"></div>
+        <div id="pawn-blue-track" class="track-pawn blue" style="bottom: 18px;">
+          <div id="pawn-val-blue" class="track-pawn-value">0</div>
+          <div class="track-pawn-token"></div>
+        </div>
+      </div>
+
+      <!-- HARİTA -->
+      <div id="map-frame" class="map-frame cursor-default"
+           onclick="handleMapClick(event)"
+           onmousemove="handleMapMove(event)"
+           onmouseleave="hideMagnifier()">
+        <img id="turkey-map-img" src="gorseller/TKO_Harita.jpeg" alt="Türkiye Haritası">
+        <div id="region-spotlight" class="region-spotlight"></div>
+        <div id="fog-overlay" class="fog-overlay">
+          <div class="fog-badge">Sürpriz Sis Bulutu! Bu tur görüş kısıtlı ve büyüteç kapalı</div>
+        </div>
+        <div id="pins-layer"></div>
+        <div id="magnifier-lens" class="magnifier-lens"></div>
+
+        <!-- SAĞ ALT BÜYÜTEÇ BUTONU -->
+        <button id="btn-magnifier" class="magnifier-toggle" onclick="toggleMagnifier(event)" title="Harita sınırlarını yakından görmek için büyüteci aç/kapat">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span id="mag-label">Büyüteç: Kapalı</span>
+        </button>
+      </div>
+
+      <!-- SAĞ BAREM: KIRMIZI OYUNCU (0 -> 1000) -->
+      <div id="track-red" class="score-track" title="Kırmızı Oyuncu Puan Yolu (0 - 1000)">
+        <div class="track-axis"></div>
+        <div id="milestones-red"></div>
+        <div id="pawn-red-track" class="track-pawn red" style="bottom: 18px;">
+          <div id="pawn-val-red" class="track-pawn-value">0</div>
+          <div class="track-pawn-token"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- BAŞLANGIÇ SIRA BELİRLEME KURASI PENCERESİ -->
+<div id="turn-draw-modal" class="modal-backdrop open">
+  <div class="modal-card">
+    <h2 style="margin-bottom:6px;">Başlangıç Sırası Belirleme</h2>
+    <p style="font-size:0.88rem; color:#5a4a38;">1–6 arası çekilen kurada yüksek numarayı alan oyuncu keşfe ilk başlar.</p>
+
+    <div class="draw-arena">
+      <div class="draw-box">
+        <strong style="color:var(--blue-player);">MAVİ OYUNCU</strong>
+        <div id="num-blue" class="draw-token">?</div>
+      </div>
+      <div class="draw-box">
+        <strong style="color:var(--red-player);">KIRMIZI OYUNCU</strong>
+        <div id="num-red" class="draw-token">?</div>
+      </div>
+    </div>
+
+    <p id="draw-result" style="font-weight:700; min-height:24px; margin-bottom:14px;"></p>
+    <div style="display:flex; gap:10px; justify-content:center;">
+      <button class="btn-gold" onclick="runTurnDraw()">Sıra Kurası Çek</button>
+      <button id="btn-start-play" class="btn-green" onclick="closeTurnDrawModal()" style="display:none;">Oyuna Başla</button>
+    </div>
+  </div>
+</div>
+
+<!-- OYUN SONU PENCERESİ -->
+<div id="gameover-modal" class="modal-backdrop">
+  <div class="modal-card">
+    <h2 id="gameover-heading" style="margin-bottom:8px; color:#2c1e16;">KEŞİF TAMAMLANDI!</h2>
+    <p id="winner-text" style="font-size:1.15rem; font-weight:800; margin-bottom:16px;"></p>
+    <div style="display:flex; justify-content:space-around; background:rgba(0,0,0,0.06); padding:14px; border-radius:12px; margin-bottom:18px; gap:10px;">
+      <div>
+        <strong style="color:var(--blue-player);">MAVİ OYUNCU</strong>
+        <div id="final-blue-score" style="font-size:1.45rem; font-weight:900;">0</div>
+        <div id="final-blue-rank" style="font-size:0.78rem; font-weight:700; color:#8a6218;"></div>
+        <div id="final-blue-cities" style="font-size:0.78rem;">0 Şehir</div>
+      </div>
+      <div>
+        <strong style="color:var(--red-player);">KIRMIZI OYUNCU</strong>
+        <div id="final-red-score" style="font-size:1.45rem; font-weight:900;">0</div>
+        <div id="final-red-rank" style="font-size:0.78rem; font-weight:700; color:#8a6218;"></div>
+        <div id="final-red-cities" style="font-size:0.78rem;">0 Şehir</div>
+      </div>
+    </div>
+    <button class="btn-gold" onclick="closeGameOverAndReset()">Yeni Oyun Başlat</button>
+  </div>
+</div>
+
+<!-- KART BÜYÜTEÇ PENCERESİ -->
+<div id="zoom-modal" class="modal-backdrop" onclick="closeZoomModal()">
+  <div class="zoom-container" onclick="event.stopPropagation()">
+    <div class="zoom-card-box">
+      <span style="font-size:0.8rem; font-weight:700; color:#f3d085;">ÖN YÜZ</span>
+      <img id="zoom-front-img" src="" alt="Kart Ön Yüz">
+    </div>
+    <div id="zoom-back-wrap" class="zoom-card-box" style="display:none;">
+      <span style="font-size:0.8rem; font-weight:700; color:#8ce0a8;">ARKA YÜZ (CEVAP HARİTASI)</span>
+      <img id="zoom-back-img" src="" alt="Kart Arka Yüz">
+    </div>
+    <div style="width:100%; text-align:center; margin-top:8px;">
+      <button class="btn-dark" onclick="closeZoomModal()">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const LEVEL_RULES = {
+  kolay: { label: 'KOLAY SORU', base: 100, hint: 50,  pass: 30, ribbonClass: 'ribbon-kolay', slotClass: 'lvl-kolay' },
+  orta:  { label: 'ORTA SORU',  base: 150, hint: 75,  pass: 50, ribbonClass: 'ribbon-orta',  slotClass: 'lvl-orta'  },
+  zor:   { label: 'ZOR SORU',   base: 200, hint: 100, pass: 70, ribbonClass: 'ribbon-zor',   slotClass: 'lvl-zor'   }
+};
+
+const MAX_TRACK_SCORE = 1000;
+
+const FALLBACK_QUESTION_CARDS = [
+  {
+    id: 'galata', title: 'Galata Kulesi', city: 'İstanbul', level: 'kolay',
+    region: 'Marmara', theme: 'tarih',
+    front: 'gorseller/TKO_Kolay_Galata_Front.jpeg', back: 'gorseller/TKO_Kolay_Galata_Back.jpeg',
+    x: 21.2, y: 31.7, tolerance: 5.5
+  },
+  {
+    id: 'kapadokya', title: 'Peri Bacaları (Kapadokya)', city: 'Nevşehir', level: 'kolay',
+    region: 'İç Anadolu', theme: 'doga',
+    front: 'gorseller/TKO_Kolay_Kapadokya_Front.jpeg', back: 'gorseller/TKO_Kolay_Kapadokya_Back.jpeg',
+    x: 47.0, y: 58.5, tolerance: 6.0
+  },
+  {
+    id: 'pamukkale', title: 'Pamukkale Travertenleri', city: 'Denizli', level: 'kolay',
+    region: 'Ege', theme: 'doga',
+    front: 'gorseller/TKO_Kolay_Pamukkale_Front.jpeg', back: 'gorseller/TKO_Kolay_Pamukkale_Back.jpeg',
+    x: 21.8, y: 67.5, tolerance: 6.0
+  },
+  {
+    id: 'anitkabir', title: 'Anıtkabir', city: 'Ankara', level: 'kolay',
+    region: 'İç Anadolu', theme: 'tarih',
+    front: 'gorseller/TKO_Kolay_Anitkabir_Front.jpeg', back: 'gorseller/TKO_Kolay_Anitkabir_Back.jpeg',
+    x: 38.5, y: 44.5, tolerance: 6.0
+  },
+  {
+    id: 'efes', title: 'Efes Antik Kenti', city: 'İzmir', level: 'kolay',
+    region: 'Ege', theme: 'tarih',
+    front: 'gorseller/TKO_Kolay_Efes_Front.jpeg', back: 'gorseller/TKO_Kolay_Efes_Back.jpeg',
+    x: 15.2, y: 62.5, tolerance: 6.0
+  },
+  {
+    id: 'sumela', title: 'Sümela Manastırı', city: 'Trabzon', level: 'kolay',
+    region: 'Karadeniz', theme: 'tarih',
+    front: 'gorseller/TKO_Kolay_Sumela_Front.jpeg', back: 'gorseller/TKO_Kolay_Sumela_Back.jpeg',
+    x: 72.0, y: 31.5, tolerance: 6.0
+  },
+  {
+    id: 'uludag', title: 'Uludağ Milli Parkı', city: 'Bursa', level: 'kolay',
+    region: 'Marmara', theme: 'doga',
+    front: 'gorseller/TKO_Kolay_Uludag_Front.jpeg', back: 'gorseller/TKO_Kolay_Uludag_Back.jpeg',
+    x: 23.5, y: 39.0, tolerance: 6.0
+  },
+  {
+    id: 'duden', title: 'Düden Şelalesi', city: 'Antalya', level: 'kolay',
+    region: 'Akdeniz', theme: 'doga',
+    front: 'gorseller/TKO_Kolay_Duden_Front.jpeg', back: 'gorseller/TKO_Kolay_Duden_Back.jpeg',
+    x: 29.5, y: 76.5, tolerance: 6.0
+  },
+  {
+    id: 'safranbolu', title: 'Tarihi Safranbolu Evleri', city: 'Karabük', level: 'kolay',
+    region: 'Karadeniz', theme: 'tarih',
+    front: 'gorseller/TKO_Kolay_Safranbolu_Front.jpeg', back: 'gorseller/TKO_Kolay_Safranbolu_Back.jpeg',
+    x: 37.2, y: 31.0, tolerance: 6.0
+  }
+];
+
+let QUESTION_CARDS = [...FALLBACK_QUESTION_CARDS];
+
+const DIFFICULTY_TEMPLATES = [
+  { level: 'kolay', label: 'Kolay Soru (100p)', img: 'gorseller/TKO_Karttipi_Kolay.jpeg' },
+  { level: 'kolay', label: 'Kolay Soru (100p)', img: 'gorseller/TKO_Karttipi_Kolay.jpeg' },
+  { level: 'orta',  label: 'Orta Soru (150p)',  img: 'gorseller/TKO_Karttipi_Orta.jpeg' },
+  { level: 'orta',  label: 'Orta Soru (150p)',  img: 'gorseller/TKO_Karttipi_Orta.jpeg' },
+  { level: 'zor',   label: 'Zor Soru (200p)',   img: 'gorseller/TKO_Karttipi_Zor.jpeg' },
+  { level: 'zor',   label: 'Zor Soru (200p)',   img: 'gorseller/TKO_Karttipi_Zor.jpeg' }
+];
+
+const ACTION_TEMPLATES = [
+  { type: 'compass',   shortName: 'Pusula İpucu',   reducesPoints: true,  label: 'Pusula İpucu', img: 'gorseller/TKO_Aksiyonkart_Pusula.jpeg' },
+  { type: 'compass',   shortName: 'Pusula İpucu',   reducesPoints: true,  label: 'Pusula İpucu', img: 'gorseller/TKO_Aksiyonkart_Pusula.jpeg' },
+  { type: 'spotlight', shortName: 'Bölge Taraması', reducesPoints: true,  label: 'Bölge Taraması' },
+  { type: 'spotlight', shortName: 'Bölge Taraması', reducesPoints: true,  label: 'Bölge Taraması' },
+  { type: 'shield',    shortName: 'Koruma Kalkanı', reducesPoints: false, label: 'Koruma Kalkanı' },
+  { type: 'shield',    shortName: 'Koruma Kalkanı', reducesPoints: false, label: 'Koruma Kalkanı' },
+  { type: 'double',    shortName: 'Çifte Risk',     reducesPoints: false, label: 'Çifte Risk', img: 'gorseller/TKO_Aksiyonkart_CifteRisk.jpeg' },
+  { type: 'double',    shortName: 'Çifte Risk',     reducesPoints: false, label: 'Çifte Risk', img: 'gorseller/TKO_Aksiyonkart_CifteRisk.jpeg' },
+  { type: 'swap',      shortName: 'Puan Takası',    reducesPoints: false, label: 'Puan Takası', img: 'gorseller/TKO_Aksiyonkart_Swap.jpeg' },
+  { type: 'swap',      shortName: 'Puan Takası',    reducesPoints: false, label: 'Puan Takası', img: 'gorseller/TKO_Aksiyonkart_Swap.jpeg' }
+];
+
+let audioCtx = null;
+function playTone(type) {
+  if (!state.soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === 'card') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 0.11);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    } else if (type === 'correct') {
+      [523.25, 659.25, 783.99].forEach((freq, idx) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(freq, now + idx * 0.08);
+        g.gain.setValueAtTime(0.14, now + idx * 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.25);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now + idx * 0.08); o.stop(now + idx * 0.08 + 0.25);
+      });
+    } else if (type === 'wrong') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.linearRampToValueAtTime(155, now + 0.26);
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.start(now);
+      osc.stop(now + 0.28);
+    } else if (type === 'badge') {
+      [587.33, 739.99, 880, 1174.66].forEach((freq, idx) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(freq, now + idx * 0.07);
+        g.gain.setValueAtTime(0.15, now + idx * 0.07);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.3);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now + idx * 0.07); o.stop(now + idx * 0.07 + 0.3);
+      });
+    }
+  } catch (e) {}
+}
+
+let state = {
+  currentPlayer: 'blue',
+  scores: { blue: 0, red: 0 },
+  prevTrackScores: { blue: 0, red: 0 },
+  cities: { blue: 0, red: 0 },
+  actionTokens: { blue: 2, red: 2 },
+  handCards: { blue: [], red: [] },
+  shields: { blue: false, red: false },
+  collectedRegions: { blue: new Set(), red: new Set() },
+  themeCounts: {
+    blue: { tarih: 0, doga: 0 },
+    red:  { tarih: 0, doga: 0 }
+  },
+  earnedBadges: { blue: [], red: [] },
+  hiddenTreasures: {},
+  fogActiveForNextTurn: false,
+  fogCurrentTurn: false,
+  diffDeck: [],
+  actionDeck: [],
+  usedQuestions: [],
+  activeQuestion: null,
+  isFlipped: false,
+  canFlip: false,
+  turnLocked: false,
+  awaitingGuess: false,
+  drewActionThisTurn: false,
+  usedActionThisTurn: false,
+  currentCardPoints: 0,
+  currentPassPenalty: 0,
+  magnifierActive: false,
+  soundEnabled: true,
+  autoNextTimer: null
+};
+
+const CROWN_SVG = `<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18v2H3v-2zm0-11l5 4 4-6 4 6 5-4-2 9H5L3 7z"/></svg>`;
+
+function renderTrackMilestones() {
+  const step = 100;
+  ['blue', 'red'].forEach((player) => {
+    let html = '';
+    for (let val = 0; val <= MAX_TRACK_SCORE; val += step) {
+      const ratio = val / MAX_TRACK_SCORE;
+      const isGoal = val === MAX_TRACK_SCORE;
+      html += `
+        <div id="milestone-${player}-${val}"
+             class="track-milestone ${isGoal ? 'goal-1000' : ''}"
+             style="bottom: calc(18px + ${ratio} * (100% - 36px));">
+          <span class="track-tick-label">${isGoal ? `${CROWN_SVG}${val}` : val}</span>
+        </div>
+      `;
+    }
+    document.getElementById(`milestones-${player}`).innerHTML = html;
+  });
+}
+
+function updateScoreTracks() {
+  ['blue', 'red'].forEach((player) => {
+    const rawScore = Number(state.scores[player] || 0);
+    const clampedScore = Math.max(0, Math.min(MAX_TRACK_SCORE, rawScore));
+    const ratio = clampedScore / MAX_TRACK_SCORE;
+    const pawnEl = document.getElementById(`pawn-${player}-track`);
+    const valEl = document.getElementById(`pawn-val-${player}`);
+    const goalEl = document.getElementById(`milestone-${player}-${MAX_TRACK_SCORE}`);
+
+    pawnEl.style.bottom = `calc(18px + ${ratio} * (100% - 36px))`;
+    valEl.textContent = rawScore;
+
+    if (goalEl) {
+      goalEl.classList.toggle('reached', rawScore >= MAX_TRACK_SCORE);
+    }
+
+    if (state.prevTrackScores[player] !== rawScore) {
+      state.prevTrackScores[player] = rawScore;
+      pawnEl.classList.remove('pulse');
+      void pawnEl.offsetWidth;
+      pawnEl.classList.add('pulse');
+    }
+  });
+}
+
+function adjustScore(player, delta) {
+  const next = (state.scores[player] || 0) + delta;
+  state.scores[player] = Math.max(0, next);
+}
+
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function getExplorerRank(score) {
+  if (score >= 900) return 'Evliya Çelebi';
+  if (score >= 550) return 'Usta Kaşif';
+  if (score >= 250) return 'Meraklı Seyyah';
+  return 'Çırak Gezgin';
+}
+
+function showToast(htmlMsg) {
+  const toast = document.getElementById('event-toast');
+  toast.innerHTML = htmlMsg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3800);
+}
+
+function toggleSound() {
+  state.soundEnabled = !state.soundEnabled;
+  document.getElementById('btn-sound').textContent = state.soundEnabled ? 'Ses: Açık' : 'Ses: Kapalı';
+}
+
+function seedHiddenTreasures() {
+  const shuffled = shuffle(QUESTION_CARDS);
+  state.hiddenTreasures = {};
+  if (shuffled[0]) state.hiddenTreasures[shuffled[0].id] = 'wind';
+  if (shuffled[1]) state.hiddenTreasures[shuffled[1].id] = 'heritage';
+  if (shuffled[2]) state.hiddenTreasures[shuffled[2].id] = 'fog';
+}
+
+function resetTableSlots() {
+  document.getElementById('diff-slot').innerHTML = '<span style="font-size:0.65rem; color:#cbbba4; text-align:center; padding:4px;">Seviye</span>';
+  document.getElementById('act-slot').innerHTML = '<span style="font-size:0.65rem; color:#cbbba4; text-align:center; padding:4px;">Gizli Çekim</span>';
+
+  const qSlot = document.getElementById('question-slot');
+  qSlot.className = 'active-question-slot';
+  qSlot.innerHTML = '<span style="font-size:0.78rem; color:#cbbba4; text-align:center; padding:14px;">Sıranızda kart açmak için <b>Kart Çek</b> destesine tıklayın</span>';
+}
+
+function initState(sourceLabel = '') {
+  if (state.autoNextTimer) clearTimeout(state.autoNextTimer);
+  state.diffDeck = shuffle(DIFFICULTY_TEMPLATES);
+  state.actionDeck = shuffle(ACTION_TEMPLATES);
+  state.usedQuestions = [];
+  state.activeQuestion = null;
+  state.isFlipped = false;
+  state.canFlip = false;
+  state.turnLocked = false;
+  state.awaitingGuess = false;
+  state.drewActionThisTurn = false;
+  state.usedActionThisTurn = false;
+  state.currentCardPoints = 0;
+  state.currentPassPenalty = 0;
+  state.prevTrackScores = { blue: 0, red: 0 };
+  state.actionTokens = { blue: 2, red: 2 };
+  state.handCards = { blue: [], red: [] };
+  state.shields = { blue: false, red: false };
+  state.collectedRegions = { blue: new Set(), red: new Set() };
+  state.themeCounts = { blue: { tarih: 0, doga: 0 }, red: { tarih: 0, doga: 0 } };
+  state.earnedBadges = { blue: [], red: [] };
+  state.fogActiveForNextTurn = false;
+  state.fogCurrentTurn = false;
+  seedHiddenTreasures();
+
+  document.getElementById('pins-layer').innerHTML = '';
+  document.getElementById('region-spotlight').style.display = 'none';
+  document.getElementById('fog-overlay').style.display = 'none';
+  resetTableSlots();
+
+  document.getElementById('btn-flip').disabled = true;
+  document.getElementById('btn-pass').disabled = true;
+  document.getElementById('btn-pass').textContent = 'Pas Geç';
+
+  const infoNote = sourceLabel ? ` (${sourceLabel}: ${QUESTION_CARDS.length} kart)` : '';
+  document.getElementById('game-hint').innerHTML =
+    `Sırası gelen oyuncu <b>Kart Çek</b> destesine tıklayarak sorusunu açar${infoNote}. Taktik kartları gizlice çantanıza eklenir.`;
+  updateUI();
+}
+
+async function loadCardsFromJson() {
+  const candidateUrls = ['./kartlar.json', './gorseller/kartlar.json'];
+  for (const url of candidateUrls) {
+    try {
+      const res = await fetch(`${url}?v=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) continue;
+      const data = await res.json();
+      const list = Array.isArray(data) ? data : (Array.isArray(data.cards) ? data.cards : null);
+      if (list && list.length > 0) {
+        QUESTION_CARDS = list.map((item, idx) => ({
+          id: String(item.id || `card_${idx}`),
+          title: String(item.title || 'Bilinmeyen Yer'),
+          city: String(item.city || 'Türkiye'),
+          level: LEVEL_RULES[item.level] ? item.level : 'kolay',
+          region: String(item.region || 'İç Anadolu'),
+          theme: item.theme === 'doga' ? 'doga' : 'tarih',
+          front: String(item.front || 'gorseller/TKO_Kart_Arka.jpeg'),
+          back: String(item.back || 'gorseller/TKO_Kart_Arka.jpeg'),
+          x: Number(item.x ?? 50),
+          y: Number(item.y ?? 50),
+          tolerance: Number(item.tolerance ?? 6.0)
+        }));
+        initState('kartlar.json');
+        return;
+      }
+    } catch (err) {
+      // Yerel file:// veya eksik dosya durumunda bir sonraki adaya / yedek listeye geç
+    }
+  }
+  QUESTION_CARDS = [...FALLBACK_QUESTION_CARDS];
+  initState('dahili liste');
+}
+
+function renderHandCards(player) {
+  const container = document.getElementById(`hand-${player}`);
+  const cards = state.handCards[player];
+  const isOwnerTurn = (state.currentPlayer === player);
+  const canUseNow = isOwnerTurn && state.awaitingGuess && !state.usedActionThisTurn;
+
+  if (cards.length === 0) {
+    container.innerHTML = '<span class="hand-empty">Taktik çantası boş</span>';
+    return;
+  }
+
+  if (!isOwnerTurn) {
+    container.innerHTML = cards.map(() => `
+      <span class="hand-card-secret" title="Rakibinizin gizli taktik kartı">
+        ★ Gizli Taktik Kartı
+      </span>
+    `).join('');
+    return;
+  }
+
+  container.innerHTML = cards.map((card, idx) => `
+    <span class="hand-card-chip ${canUseNow ? '' : 'disabled-chip'}"
+          onclick="useHandCard('${player}', ${idx})"
+          title="${card.reducesPoints ? 'Kullanıldığında bu turun puanı yarıya iner' : 'Bu turda ücretsiz avantaj sağlar'}">
+      ★ ${card.shortName} (Kullan)
+    </span>
+  `).join('');
+}
+
+function updateUI() {
+  document.getElementById('score-blue').textContent = state.scores.blue;
+  document.getElementById('score-red').textContent = state.scores.red;
+  document.getElementById('cities-blue').textContent = state.cities.blue;
+  document.getElementById('cities-red').textContent = state.cities.red;
+  document.getElementById('tokens-blue').textContent = state.actionTokens.blue;
+  document.getElementById('tokens-red').textContent = state.actionTokens.red;
+
+  updateScoreTracks();
+
+  document.getElementById('rank-blue').textContent = getExplorerRank(state.scores.blue);
+  document.getElementById('rank-red').textContent = getExplorerRank(state.scores.red);
+
+  document.getElementById('shield-blue').style.display = state.shields.blue ? 'inline-block' : 'none';
+  document.getElementById('shield-red').style.display = state.shields.red ? 'inline-block' : 'none';
+
+  renderHandCards('blue');
+  renderHandCards('red');
+
+  document.getElementById('badges-blue').innerHTML = state.earnedBadges.blue.map(b => `<span class="mini-badge">${b}</span>`).join('');
+  document.getElementById('badges-red').innerHTML = state.earnedBadges.red.map(b => `<span class="mini-badge">${b}</span>`).join('');
+
+  document.getElementById('diff-count').textContent = state.diffDeck.length;
+  document.getElementById('act-count').textContent = state.actionDeck.length;
+
+  const remaining = Math.max(0, QUESTION_CARDS.length - state.usedQuestions.length);
+  document.getElementById('remaining-cards').textContent = `Kalan Kart: ${remaining}`;
+
+  if (state.activeQuestion) {
+    const rule = LEVEL_RULES[state.activeQuestion.level];
+    document.getElementById('current-points-badge').textContent = `${rule.label} • ${state.currentCardPoints} Puan`;
+    document.getElementById('btn-pass').textContent = `Pas Geç (-${state.currentPassPenalty}p)`;
+  } else {
+    document.getElementById('current-points-badge').textContent = 'Değer: —';
+    document.getElementById('btn-pass').textContent = 'Pas Geç';
+  }
+
+  const blueCard = document.getElementById('card-blue');
+  const redCard = document.getElementById('card-red');
+  const trackBlue = document.getElementById('track-blue');
+  const trackRed = document.getElementById('track-red');
+  const banner = document.getElementById('turn-banner');
+
+  blueCard.classList.toggle('active-blue', state.currentPlayer === 'blue');
+  redCard.classList.toggle('active-red', state.currentPlayer === 'red');
+  trackBlue.classList.toggle('active-track-blue', state.currentPlayer === 'blue');
+  trackRed.classList.toggle('active-track-red', state.currentPlayer === 'red');
+
+  const pName = state.currentPlayer === 'blue' ? 'MAVİ OYUNCU' : 'KIRMIZI OYUNCU';
+  banner.textContent = `Sıra: ${pName}`;
+  banner.style.borderLeft = `6px solid ${state.currentPlayer === 'blue' ? '#1d63b8' : '#c2362b'}`;
+
+  const mapFrame = document.getElementById('map-frame');
+  mapFrame.classList.remove('cursor-blue', 'cursor-red', 'cursor-default');
+  if (state.awaitingGuess) {
+    mapFrame.classList.add(state.currentPlayer === 'blue' ? 'cursor-blue' : 'cursor-red');
+  } else {
+    mapFrame.classList.add('cursor-default');
+  }
+
+  const diffBtn = document.getElementById('diff-deck-btn');
+  diffBtn.classList.toggle('disabled-deck', state.turnLocked || remaining === 0);
+
+  const actBtn = document.getElementById('act-deck-btn');
+  const hasTokens = state.actionTokens[state.currentPlayer] > 0;
+  const handNotFull = state.handCards[state.currentPlayer].length < 2;
+  actBtn.classList.toggle('disabled-deck', !state.awaitingGuess || state.drewActionThisTurn || !hasTokens || !handNotFull);
+
+  document.getElementById('btn-pass').disabled = !state.awaitingGuess;
+}
+
+function toggleMagnifier(event) {
+  event.stopPropagation();
+  if (state.fogCurrentTurn) {
+    showToast('Sis Bulutu aktifken bu tur büyüteç kullanılamaz!');
+    return;
+  }
+  state.magnifierActive = !state.magnifierActive;
+  const btn = document.getElementById('btn-magnifier');
+  const label = document.getElementById('mag-label');
+  btn.classList.toggle('active', state.magnifierActive);
+  label.textContent = state.magnifierActive ? 'Büyüteç: Açık' : 'Büyüteç: Kapalı';
+  if (!state.magnifierActive) hideMagnifier();
+}
+
+function handleMapMove(event) {
+  if (!state.magnifierActive || state.fogCurrentTurn) return;
+  const frame = document.getElementById('map-frame');
+  const lens = document.getElementById('magnifier-lens');
+  const rect = frame.getBoundingClientRect();
+
+  const x = event.clientX - rect.left;
+  const y = event.clientY - rect.top;
+
+  if (x > rect.width - 155 && y > rect.height - 48) {
+    lens.style.display = 'none';
+    return;
+  }
+
+  const zoom = 2.2;
+  lens.style.display = 'block';
+  lens.style.left = x + 'px';
+  lens.style.top = y + 'px';
+  lens.style.backgroundSize = `${rect.width * zoom}px ${rect.height * zoom}px`;
+
+  const bgX = -(x * zoom - lens.offsetWidth / 2);
+  const bgY = -(y * zoom - lens.offsetHeight / 2);
+  lens.style.backgroundPosition = `${bgX}px ${bgY}px`;
+}
+
+function hideMagnifier() {
+  document.getElementById('magnifier-lens').style.display = 'none';
+}
+
+function openTurnDrawModal() {
+  document.getElementById('num-blue').textContent = '?';
+  document.getElementById('num-red').textContent = '?';
+  document.getElementById('draw-result').textContent = '';
+  document.getElementById('btn-start-play').style.display = 'none';
+  document.getElementById('turn-draw-modal').classList.add('open');
+}
+function closeTurnDrawModal() {
+  document.getElementById('turn-draw-modal').classList.remove('open');
+}
+function runTurnDraw() {
+  playTone('card');
+  const b = Math.floor(Math.random() * 6) + 1;
+  const r = Math.floor(Math.random() * 6) + 1;
+  document.getElementById('num-blue').textContent = b;
+  document.getElementById('num-red').textContent = r;
+
+  const res = document.getElementById('draw-result');
+  if (b === r) {
+    res.textContent = 'Aynı numara çekildi! Tekrar sıra kurası çekin.';
+    document.getElementById('btn-start-play').style.display = 'none';
+  } else {
+    state.currentPlayer = b > r ? 'blue' : 'red';
+    res.textContent = b > r ? 'Mavi Oyuncu yüksek numara çekti, oyuna başlıyor!' : 'Kırmızı Oyuncu yüksek numara çekti, oyuna başlıyor!';
+    document.getElementById('btn-start-play').style.display = 'inline-block';
+    updateUI();
+  }
+}
+
+function drawDifficultyCard() {
+  if (state.turnLocked || state.awaitingGuess) return;
+
+  const available = QUESTION_CARDS.filter(q => !state.usedQuestions.includes(q.id));
+  if (available.length === 0) {
+    showGameOver();
+    return;
+  }
+
+  playTone('card');
+
+  if (state.diffDeck.length === 0) {
+    state.diffDeck = shuffle(DIFFICULTY_TEMPLATES);
+  }
+
+  const card = state.diffDeck.pop();
+  state.turnLocked = true;
+  state.drewActionThisTurn = false;
+  state.usedActionThisTurn = false;
+  document.getElementById('act-slot').innerHTML = '<span style="font-size:0.65rem; color:#cbbba4; text-align:center; padding:4px;">Gizli Çekim</span>';
+  document.getElementById('region-spotlight').style.display = 'none';
+
+  const diffSlot = document.getElementById('diff-slot');
+  diffSlot.innerHTML = `
+    <div class="card-3d-wrapper deal-anim" onclick="openZoomModal('${card.img}', '')">
+      <div class="card-face">
+        <img src="${card.img}" alt="${card.label}">
+      </div>
+    </div>
+  `;
+
+  openQuestionCard(card.level);
+}
+
+function drawActionCard() {
+  if (!state.awaitingGuess || !state.activeQuestion) return;
+  if (state.drewActionThisTurn) return;
+  if (state.actionTokens[state.currentPlayer] <= 0) return;
+  if (state.handCards[state.currentPlayer].length >= 2) return;
+
+  playTone('card');
+
+  if (state.actionDeck.length === 0) {
+    state.actionDeck = shuffle(ACTION_TEMPLATES);
+  }
+
+  state.actionTokens[state.currentPlayer] -= 1;
+  state.drewActionThisTurn = true;
+  const card = state.actionDeck.pop();
+
+  state.handCards[state.currentPlayer].push(card);
+
+  const actSlot = document.getElementById('act-slot');
+  actSlot.innerHTML = `
+    <div class="card-3d-wrapper deal-anim" style="cursor:default;">
+      <div class="card-face">
+        <img src="gorseller/TKO_Kart_Arka.jpeg" alt="Gizli Taktik Kartı">
+      </div>
+    </div>
+  `;
+
+  const pName = state.currentPlayer === 'blue' ? 'Mavi' : 'Kırmızı';
+  document.getElementById('game-hint').innerHTML =
+    `<b style="color:#e4c7ff;">${pName} Oyuncu</b> çantasına gizli bir taktik kartı ekledi!<br>Üst paneldeki çantanızdan <b>(${card.shortName})</b> hemen kullanabilir veya sonraki turlara saklayabilirsiniz.`;
+
+  updateUI();
+}
+
+function useHandCard(player, cardIndex) {
+  if (state.currentPlayer !== player) return;
+  if (!state.awaitingGuess || !state.activeQuestion) return;
+  if (state.usedActionThisTurn) return;
+
+  const card = state.handCards[player].splice(cardIndex, 1)[0];
+  if (!card) return;
+
+  playTone('badge');
+  state.usedActionThisTurn = true;
+
+  const q = state.activeQuestion;
+  const rule = LEVEL_RULES[q.level];
+  const opponent = player === 'blue' ? 'red' : 'blue';
+  let actionMsg = '';
+
+  if (card.reducesPoints) {
+    state.currentCardPoints = rule.hint;
+  }
+
+  if (card.type === 'compass') {
+    addPin(q.x + (Math.random() * 4 - 2), q.y + (Math.random() * 4 - 2), 'Pusula İpucu', 'compass');
+    actionMsg = `<b style="color:#ffd166;">PUSULA İPUCU (${rule.hint} Puan):</b> Sarı okla işaretlenen bölge civarına tıklayın!`;
+  } else if (card.type === 'spotlight') {
+    const spot = document.getElementById('region-spotlight');
+    spot.style.display = 'block';
+    spot.style.background = `radial-gradient(circle 130px at ${q.x}% ${q.y}%, transparent 55%, rgba(18, 12, 8, 0.72) 100%)`;
+    actionMsg = `<b style="color:#ffd166;">BÖLGE TARAMASI (${rule.hint} Puan):</b> Uydu ışığı <b>${q.region}</b> bölgesini aydınlattı!`;
+  } else if (card.type === 'shield') {
+    state.shields[player] = true;
+    actionMsg = `<b style="color:#8ce0a8;">KORUMA KALKANI AKTİF:</b> Rakibinizin olası Puan Takası saldırısı engellenecek! (${state.currentCardPoints} Puan)`;
+  } else if (card.type === 'double') {
+    state.currentCardPoints = Math.round(state.currentCardPoints * 1.5);
+    actionMsg = `<b style="color:#ffd166;">ÇİFTE RİSK AKTİF:</b> Bu sorunun ödülü <b>${state.currentCardPoints} Puana</b> yükseldi!`;
+  } else if (card.type === 'swap') {
+    if (state.shields[opponent]) {
+      state.shields[opponent] = false;
+      actionMsg = `<b style="color:#ff8a80;">KALKAN DEVREDE!</b> Rakibinizin Koruma Kalkanı Puan Takasını engelledi!`;
+    } else {
+      const temp = state.scores.blue;
+      state.scores.blue = state.scores.red;
+      state.scores.red = temp;
+      actionMsg = `<b style="color:#e4c7ff;">PUAN TAKASI!</b> Skorlar rakibinizle yer değiştirdi! Şimdi soruyu (${state.currentCardPoints} Puan) cevaplayın.`;
+    }
+  }
+
+  document.getElementById('game-hint').innerHTML = actionMsg;
+  updateUI();
+}
+
+function openQuestionCard(level) {
+  let pool = QUESTION_CARDS.filter(q => q.level === level && !state.usedQuestions.includes(q.id));
+  if (pool.length === 0) {
+    pool = QUESTION_CARDS.filter(q => !state.usedQuestions.includes(q.id));
+  }
+
+  const selected = pool[Math.floor(Math.random() * pool.length)];
+  const rule = LEVEL_RULES[selected.level];
+
+  state.usedQuestions.push(selected.id);
+  state.activeQuestion = selected;
+  state.currentCardPoints = rule.base;
+  state.currentPassPenalty = rule.pass;
+  state.isFlipped = false;
+  state.canFlip = false;
+  state.awaitingGuess = true;
+
+  const qSlot = document.getElementById('question-slot');
+  qSlot.className = `active-question-slot ${rule.slotClass}`;
+  qSlot.innerHTML = `
+    <div class="difficulty-ribbon ${rule.ribbonClass}">${rule.label} • ${rule.base} PUAN</div>
+    <div class="card-3d-wrapper deal-anim" onclick="openZoomModal('${selected.front}', '${selected.back}')">
+      <div id="active-card-3d" class="card-3d-inner">
+        <div class="card-face front">
+          <img src="${selected.front}" alt="${selected.title}">
+        </div>
+        <div class="card-face back">
+          <img src="${selected.back}" alt="${selected.title} Cevap">
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('btn-flip').disabled = true;
+
+  const pColor = state.currentPlayer === 'blue' ? 'Mavi' : 'Kırmızı';
+  document.getElementById('game-hint').innerHTML =
+    `<b>${selected.title}</b> (${selected.region} • <b>${rule.base} Puan</b>)<br>${pColor} piyonunuzu doğru ilin üzerine bırakın.`;
+
+  updateUI();
+}
+
+function toggleCardFlip() {
+  if (!state.canFlip) return;
+  const el = document.getElementById('active-card-3d');
+  if (!el) return;
+  state.isFlipped = !state.isFlipped;
+  el.classList.toggle('flipped', state.isFlipped);
+}
+
+function passTurn() {
+  if (!state.awaitingGuess || !state.activeQuestion) return;
+
+  playTone('wrong');
+  const q = state.activeQuestion;
+  const penalty = state.currentPassPenalty;
+  state.awaitingGuess = false;
+  state.canFlip = true;
+  document.getElementById('btn-flip').disabled = false;
+  document.getElementById('region-spotlight').style.display = 'none';
+  if (!state.isFlipped) toggleCardFlip();
+
+  adjustScore(state.currentPlayer, -penalty);
+  addPin(q.x, q.y, `Pas (${q.city})`, 'guess-wrong');
+
+  document.getElementById('game-hint').innerHTML =
+    `<b style="color:#ffb74d;">PAS GEÇİLDİ (-${penalty} Ceza Puanı)</b> • Doğru yer: <b>${q.city}</b>. Sıra diğer oyuncuya geçiyor...`;
+
+  updateUI();
+  scheduleAutoNextTurn();
+}
+
+function handleMapClick(event) {
+  if (!state.awaitingGuess || !state.activeQuestion) return;
+
+  const rect = event.currentTarget.getBoundingClientRect();
+  const clickX = Number((((event.clientX - rect.left) / rect.width) * 100).toFixed(1));
+  const clickY = Number((((event.clientY - rect.top) / rect.height) * 100).toFixed(1));
+
+  const q = state.activeQuestion;
+  const dist = Math.hypot(clickX - q.x, clickY - q.y);
+  const referee = document.getElementById('referee-mode').checked;
+
+  state.canFlip = true;
+  document.getElementById('btn-flip').disabled = false;
+  document.getElementById('region-spotlight').style.display = 'none';
+  if (!state.isFlipped) {
+    toggleCardFlip();
+  }
+
+  if (referee) {
+    state.awaitingGuess = false;
+    updateUI();
+    addPin(clickX, clickY, 'Tahmin', state.currentPlayer);
+    document.getElementById('game-hint').innerHTML = `
+      <b>Öğretmen Kararı:</b> Doğru cevap <b>${q.city}</b>. Tahmin doğru mu?
+      <div style="margin-top:5px; display:flex; gap:8px; justify-content:center;">
+        <button class="btn-green" onclick="resolveGuess(true)">Doğru (+${state.currentCardPoints})</button>
+        <button class="btn-red" onclick="resolveGuess(false)">Yanlış (0 Puan)</button>
+      </div>
+    `;
+    return;
+  }
+
+  const isCorrect = dist <= q.tolerance;
+  if (!isCorrect) {
+    addPin(clickX, clickY, 'Tahmin', 'guess-wrong');
+  }
+  resolveGuess(isCorrect);
+}
+
+function checkAchievementsAndTreasures(player, question) {
+  let bonusPoints = 0;
+  let notifications = [];
+
+  const treasure = state.hiddenTreasures[question.id];
+  if (treasure) {
+    delete state.hiddenTreasures[question.id];
+    if (treasure === 'wind') {
+      state.actionTokens[player] += 1;
+      notifications.push('GİZLİ HAZİNE: Rüzgar Desteği! +1 Taktik Çekme Hakkı kazandın!');
+    } else if (treasure === 'heritage') {
+      bonusPoints += 50;
+      notifications.push('GİZLİ HAZİNE: Kültür Mirası Bonusu! +50 Ekstra Puan!');
+    } else if (treasure === 'fog') {
+      state.fogActiveForNextTurn = true;
+      notifications.push('SÜRPRİZ OLAY: Rakibin bir sonraki turu Sis Bulutu altında geçecek!');
+    }
+  }
+
+  state.collectedRegions[player].add(question.region);
+  state.themeCounts[player][question.theme] += 1;
+
+  if (state.collectedRegions[player].size >= 3 && !state.earnedBadges[player].includes('Bölge Kaşifi')) {
+    state.earnedBadges[player].push('Bölge Kaşifi');
+    bonusPoints += 75;
+    notifications.push('ROZET KAZANILDI: Bölge Kaşifi (+75 Bonus Puan)!');
+  }
+
+  if (state.themeCounts[player].tarih >= 3 && !state.earnedBadges[player].includes('Zaman Yolcusu')) {
+    state.earnedBadges[player].push('Zaman Yolcusu');
+    bonusPoints += 60;
+    notifications.push('ROZET KAZANILDI: Zaman Yolcusu (+60 Bonus Puan)!');
+  }
+
+  if (state.themeCounts[player].doga >= 3 && !state.earnedBadges[player].includes('Doğa Koruyucusu')) {
+    state.earnedBadges[player].push('Doğa Koruyucusu');
+    bonusPoints += 60;
+    notifications.push('ROZET KAZANILDI: Doğa Koruyucusu (+60 Bonus Puan)!');
+  }
+
+  if (notifications.length > 0) {
+    playTone('badge');
+    showToast(notifications.join('<br>'));
+  }
+
+  return bonusPoints;
+}
+
+function resolveGuess(isCorrect) {
+  const q = state.activeQuestion;
+  state.awaitingGuess = false;
+
+  if (isCorrect) {
+    playTone('correct');
+    const baseEarned = state.currentCardPoints;
+    const extraBonus = checkAchievementsAndTreasures(state.currentPlayer, q);
+    const totalEarned = baseEarned + extraBonus;
+
+    adjustScore(state.currentPlayer, totalEarned);
+    state.cities[state.currentPlayer] += 1;
+    addPin(q.x, q.y, q.city, state.currentPlayer);
+
+    const reachedGoal = state.scores[state.currentPlayer] >= MAX_TRACK_SCORE;
+    document.getElementById('game-hint').innerHTML = reachedGoal
+      ? `<b style="color:#ffd166;">DOĞRU CEVAP: ${q.city} (+${totalEarned} Puan) • 1000 PUAN HEDEFİNE ULAŞILDI!</b>`
+      : `<b style="color:#8ce0a8;">DOĞRU CEVAP: ${q.city} (+${totalEarned} Puan)</b><br>Sıra otomatik olarak diğer oyuncuya geçiyor...`;
+  } else {
+    playTone('wrong');
+    addPin(q.x, q.y, `Doğrusu: ${q.city}`, 'guess-wrong');
+    document.getElementById('game-hint').innerHTML =
+      `<b style="color:#ff8a80;">YANLIŞ TAHMİN! (0 Puan)</b> Doğru konum: <b>${q.city}</b>.<br>Sıra otomatik olarak diğer oyuncuya geçiyor...`;
+  }
+
+  updateUI();
+  scheduleAutoNextTurn();
+}
+
+function scheduleAutoNextTurn() {
+  if (state.autoNextTimer) clearTimeout(state.autoNextTimer);
+  state.autoNextTimer = setTimeout(() => {
+    const remaining = QUESTION_CARDS.length - state.usedQuestions.length;
+    const goalReached = state.scores.blue >= MAX_TRACK_SCORE || state.scores.red >= MAX_TRACK_SCORE;
+    if (goalReached || remaining === 0) {
+      showGameOver(goalReached);
+    } else {
+      nextTurn();
+    }
+  }, 2700);
+}
+
+function addPin(x, y, label, styleClass) {
+  const layer = document.getElementById('pins-layer');
+  const pin = document.createElement('div');
+  pin.className = `pin ${styleClass}`;
+  pin.style.left = x + '%';
+  pin.style.top = y + '%';
+  pin.textContent = label;
+  layer.appendChild(pin);
+}
+
+function nextTurn() {
+  state.currentPlayer = state.currentPlayer === 'blue' ? 'red' : 'blue';
+  state.awaitingGuess = false;
+  state.activeQuestion = null;
+  state.canFlip = false;
+  state.turnLocked = false;
+  state.drewActionThisTurn = false;
+  state.usedActionThisTurn = false;
+  state.currentCardPoints = 0;
+  state.currentPassPenalty = 0;
+  document.getElementById('btn-flip').disabled = true;
+
+  resetTableSlots();
+
+  if (state.fogActiveForNextTurn) {
+    state.fogActiveForNextTurn = false;
+    state.fogCurrentTurn = true;
+    state.magnifierActive = false;
+    document.getElementById('btn-magnifier').classList.remove('active');
+    document.getElementById('mag-label').textContent = 'Büyüteç: Kapalı';
+    hideMagnifier();
+    document.getElementById('fog-overlay').style.display = 'block';
+  } else {
+    state.fogCurrentTurn = false;
+    document.getElementById('fog-overlay').style.display = 'none';
+  }
+
+  const pName = state.currentPlayer === 'blue' ? 'Mavi Oyuncu' : 'Kırmızı Oyuncu';
+  document.getElementById('game-hint').innerHTML = `Sıra <b>${pName}</b>'da. Kartınızı açmak için <b>Kart Çek</b> destesine tıklayın.`;
+  updateUI();
+}
+
+function showGameOver(goalReached = false) {
+  playTone('badge');
+  const b = state.scores.blue;
+  const r = state.scores.red;
+  const headingEl = document.getElementById('gameover-heading');
+  const winnerEl = document.getElementById('winner-text');
+
+  headingEl.textContent = goalReached ? '1000 PUAN HEDEFİNE ULAŞILDI!' : 'KEŞİF TAMAMLANDI!';
+
+  if (b > r) {
+    winnerEl.textContent = 'KAZANAN: MAVİ OYUNCU!';
+    winnerEl.style.color = 'var(--blue-player)';
+  } else if (r > b) {
+    winnerEl.textContent = 'KAZANAN: KIRMIZI OYUNCU!';
+    winnerEl.style.color = 'var(--red-player)';
+  } else {
+    winnerEl.textContent = 'OYUN BERABERE BİTTİ!';
+    winnerEl.style.color = '#2c1e16';
+  }
+
+  document.getElementById('final-blue-score').textContent = `${b} Puan`;
+  document.getElementById('final-blue-rank').textContent = getExplorerRank(b);
+  document.getElementById('final-blue-cities').textContent = `${state.cities.blue} Şehir • ${state.earnedBadges.blue.length} Rozet`;
+
+  document.getElementById('final-red-score').textContent = `${r} Puan`;
+  document.getElementById('final-red-rank').textContent = getExplorerRank(r);
+  document.getElementById('final-red-cities').textContent = `${state.cities.red} Şehir • ${state.earnedBadges.red.length} Rozet`;
+
+  document.getElementById('gameover-modal').classList.add('open');
+}
+
+function closeGameOverAndReset() {
+  document.getElementById('gameover-modal').classList.remove('open');
+  resetGame();
+}
+
+function resetGame() {
+  state.scores = { blue: 0, red: 0 };
+  state.cities = { blue: 0, red: 0 };
+  loadCardsFromJson();
+  openTurnDrawModal();
+}
+
+function openZoomModal(frontSrc, backSrc) {
+  document.getElementById('zoom-front-img').src = frontSrc;
+  const backWrap = document.getElementById('zoom-back-wrap');
+  if (backSrc && state.canFlip) {
+    document.getElementById('zoom-back-img').src = backSrc;
+    backWrap.style.display = 'flex';
+  } else {
+    backWrap.style.display = 'none';
+  }
+  document.getElementById('zoom-modal').classList.add('open');
+}
+
+function closeZoomModal() {
+  document.getElementById('zoom-modal').classList.remove('open');
+}
+
+renderTrackMilestones();
+loadCardsFromJson();
+</script>
+</body>
+</html>

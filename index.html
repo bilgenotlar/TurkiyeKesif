@@ -979,9 +979,9 @@
           <span id="act-count">13</span>
         </div>
         <div class="deck-pair">
-          <div id="act-deck-btn" class="deck-stack" onclick="drawActionCard()" title="Çekilen taktik kartı gizlice çantanıza eklenir; sıranızda yalnızca siz görebilirsiniz">
+          <div id="act-deck-btn" class="deck-stack" onclick="drawActionCard()" title="Çekilen taktik kartı büyük olarak önünüze açılır, inceleyip çantanıza eklersiniz">
             <img src="gorseller/TKO_Kart_Arka.jpeg" alt="Aksiyon Destesi">
-            <span class="deck-badge action-badge">Çantaya Al</span>
+            <span class="deck-badge action-badge">Kart Çek</span>
           </div>
           <div id="act-slot" class="slot-box">
             <span style="font-size:0.65rem; color:#cbbba4; text-align:center; padding:4px;">Gizli Çekim</span>
@@ -1065,7 +1065,26 @@
   </section>
 </main>
 
-<!-- TAKTİK KART İNCELEME VE ONAY PENCERESİ -->
+<!-- TAKTİK ÇEKİLDİĞİNDE BÜYÜK GÖRÜNTÜLEME MODALI -->
+<div id="tactic-draw-modal" class="modal-backdrop">
+  <div class="modal-card" style="border-color:#d4a038; max-width: 440px;">
+    <h2 style="color:#2c1e16; margin-bottom:2px;">★ YENİ TAKTİK KART ÇEKTİNİZ ★</h2>
+    <div style="font-size:0.78rem; color:#6d5885; font-weight:700; margin-bottom:10px;">Kart çantanıza eklendi, sıranızda istediğiniz an kullanabilirsiniz!</div>
+
+    <div class="tactic-preview-card" style="margin: 10px 0 14px;">
+      <img id="tactic-draw-img" src="" alt="Çekilen Taktik Kartı" style="max-height: 310px; border-radius: 12px; border: 2px solid #d4a038; box-shadow: 0 10px 24px rgba(0,0,0,0.35);">
+      <div class="tactic-desc-box">
+        <strong id="tactic-draw-title" style="font-size:1rem; color:#381c59; display:block; margin-bottom:5px;"></strong>
+        <div id="tactic-draw-desc"></div>
+        <span id="tactic-draw-cost" class="tactic-cost-tag"></span>
+      </div>
+    </div>
+
+    <button class="btn-gold" style="width: 100%; padding: 10px; font-size: 0.95rem; border-radius: 8px;" onclick="closeTacticDrawModal()">Çantaya Koy (Devam Et)</button>
+  </div>
+</div>
+
+<!-- TAKTİK KART İNCELEME VE KULLANIM MODALI -->
 <div id="tactic-modal" class="modal-backdrop" onclick="closeTacticModal()">
   <div class="modal-card" style="border-color:#7d4db5;" onclick="event.stopPropagation()">
     <h2 id="tactic-modal-title" style="color:#381c59; margin-bottom:4px;">Taktik Kartı</h2>
@@ -1233,67 +1252,67 @@ const DIFFICULTY_TEMPLATES = [
 const ACTION_TEMPLATES = [
   {
     type: 'compass', shortName: 'Pusula İpucu', reducesPoints: true,
-    img: 'gorseller/TKO_Aksiyonkart_Pusula.jpeg',
+    img: 'gorseller/TKO_Taktik_Pusula.jpeg',
     desc: 'Haritada hedef noktanın yakın çevresine sarı pusula işareti bırakır. Karşılığında bu sorunun kazanılacak puanı yarıya düşer.'
   },
   {
     type: 'compass', shortName: 'Pusula İpucu', reducesPoints: true,
-    img: 'gorseller/TKO_Aksiyonkart_Pusula.jpeg',
+    img: 'gorseller/TKO_Taktik_Pusula.jpeg',
     desc: 'Haritada hedef noktanın yakın çevresine sarı pusula işareti bırakır. Karşılığında bu sorunun kazanılacak puanı yarıya düşer.'
   },
   {
     type: 'spotlight', shortName: 'Bölge Taraması', reducesPoints: true,
-    img: 'gorseller/TKO_Aksiyonkart_Pusula.jpeg',
+    img: 'gorseller/TKO_Taktik_Pusula.jpeg',
     desc: 'Haritanın kalan kısımlarını karartıp hedef bölgenin çevresinde uydu spotu açar. Karşılığında bu sorunun puanı yarıya iner.'
   },
   {
     type: 'spotlight', shortName: 'Bölge Taraması', reducesPoints: true,
-    img: 'gorseller/TKO_Aksiyonkart_Pusula.jpeg',
+    img: 'gorseller/TKO_Taktik_Pusula.jpeg',
     desc: 'Haritanın kalan kısımlarını karartıp hedef bölgenin çevresinde uydu spotu açar. Karşılığında bu sorunun puanı yarıya iner.'
   },
   {
     type: 'shield', shortName: 'Koruma Kalkanı', reducesPoints: false,
-    img: 'gorseller/TKO_Aksiyonkart_Swap.jpeg',
+    img: 'gorseller/TKO_Taktik_Puantakasi.jpeg',
     desc: 'Rakibinizin yapacağı Puan Takası ve Puan Çalma hamlelerine karşı sizi tek seferlik korur. Puan kaybı yaratmaz.'
   },
   {
     type: 'shield', shortName: 'Koruma Kalkanı', reducesPoints: false,
-    img: 'gorseller/TKO_Aksiyonkart_Swap.jpeg',
+    img: 'gorseller/TKO_Taktik_Puantakasi.jpeg',
     desc: 'Rakibinizin yapacağı Puan Takası ve Puan Çalma hamlelerine karşı sizi tek seferlik korur. Puan kaybı yaratmaz.'
   },
   {
     type: 'double', shortName: 'Çifte Risk', reducesPoints: false,
-    img: 'gorseller/TKO_Aksiyonkart_CifteRisk.jpeg',
+    img: 'gorseller/TKO_Taktik_Cifterisk.jpeg',
     desc: 'Bu sorunun kazandıracağı puanı 1.5 katına çıkarır; ancak yanlış tahminde ceza puanı da 2 kat (-100p) olarak uygulanır.'
   },
   {
     type: 'double', shortName: 'Çifte Risk', reducesPoints: false,
-    img: 'gorseller/TKO_Aksiyonkart_CifteRisk.jpeg',
+    img: 'gorseller/TKO_Taktik_Cifterisk.jpeg',
     desc: 'Bu sorunun kazandıracağı puanı 1.5 katına çıkarır; ancak yanlış tahminde ceza puanı da 2 kat (-100p) olarak uygulanır.'
   },
   {
     type: 'swap', shortName: 'Puan Takası', reducesPoints: false,
-    img: 'gorseller/TKO_Aksiyonkart_Swap.jpeg',
+    img: 'gorseller/TKO_Taktik_Puantakasi.jpeg',
     desc: 'Mevcut puanınızı rakibinizin puanıyla anında yer değiştirir (rakibinizde Koruma Kalkanı varsa engellenir).'
   },
   {
     type: 'swap', shortName: 'Puan Takası', reducesPoints: false,
-    img: 'gorseller/TKO_Aksiyonkart_Swap.jpeg',
+    img: 'gorseller/TKO_Taktik_Puantakasi.jpeg',
     desc: 'Mevcut puanınızı rakibinizin puanıyla anında yer değiştirir (rakibinizde Koruma Kalkanı varsa engellenir).'
   },
   {
     type: 'sharp_eye', shortName: 'Keskin Göz', reducesPoints: false,
-    img: 'gorseller/TKO_Aksiyonkart_Pusula.jpeg',
+    img: 'gorseller/TKO_Taktik_Keskingoz.jpeg',
     desc: 'Büyüteci otomatik açar, büyütme oranını 3.4x yapar ve bu tur harita toleransını genişletir. Puan düşürmez.'
   },
   {
     type: 'second_chance', shortName: 'İkinci Şans', reducesPoints: false,
-    img: 'gorseller/TKO_Aksiyonkart_CifteRisk.jpeg',
+    img: 'gorseller/TKO_Taktik_Ikincisans.jpeg',
     desc: 'İlk tahmininiz yanlış çıkarsa turu bitirmeden aynı soruda ikinci bir tahmin hakkı verir. Puan düşürmez.'
   },
   {
     type: 'steal', shortName: 'Puan Çalma', reducesPoints: false,
-    img: 'gorseller/TKO_Aksiyonkart_Swap.jpeg',
+    img: 'gorseller/TKO_Taktik_Puancalma.jpeg',
     desc: 'Bu soruyu doğru bildiğinizde rakibinizden 50 puan çalarak kendi puanınıza ekler (Kalkan varsa engellenir).'
   }
 ];
@@ -1519,6 +1538,7 @@ function initState(sourceLabel = '') {
   seedHiddenTreasures();
 
   closeTacticModal();
+  closeTacticDrawModal();
   document.getElementById('pins-layer').innerHTML = '';
   document.getElementById('region-spotlight').style.display = 'none';
   document.getElementById('fog-overlay').style.display = 'none';
@@ -1596,6 +1616,28 @@ function renderHandCards(player) {
   `).join('');
 }
 
+function openTacticDrawModal(card) {
+  playTone('badge');
+  document.getElementById('tactic-draw-img').src = card.img;
+  document.getElementById('tactic-draw-title').textContent = card.shortName;
+  document.getElementById('tactic-draw-desc').textContent = card.desc;
+
+  const costBadge = document.getElementById('tactic-draw-cost');
+  if (card.reducesPoints) {
+    costBadge.textContent = 'Puan Etkisi: Bu sorunun ödülünü yarıya düşürür';
+    costBadge.className = 'tactic-cost-tag cost-half';
+  } else {
+    costBadge.textContent = 'Puan Etkisi: Temel soru puanını düşürmez';
+    costBadge.className = 'tactic-cost-tag cost-neutral';
+  }
+
+  document.getElementById('tactic-draw-modal').classList.add('open');
+}
+
+function closeTacticDrawModal() {
+  document.getElementById('tactic-draw-modal').classList.remove('open');
+}
+
 function openTacticModal(player, cardIndex) {
   if (state.currentPlayer !== player || !state.awaitingGuess) return;
   const card = state.handCards[player][cardIndex];
@@ -1605,7 +1647,7 @@ function openTacticModal(player, cardIndex) {
   state.pendingTactic = { player, cardIndex };
 
   document.getElementById('tactic-modal-title').textContent = `★ ${card.shortName}`;
-  document.getElementById('tactic-modal-img').src = card.img || 'gorseller/TKO_Aksiyonkart_Pusula.jpeg';
+  document.getElementById('tactic-modal-img').src = card.img || 'gorseller/TKO_Taktik_Pusula.jpeg';
   document.getElementById('tactic-modal-desc').textContent = card.desc;
 
   const costBadge = document.getElementById('tactic-modal-cost');
@@ -1835,6 +1877,8 @@ function drawActionCard() {
 
   state.handCards[state.currentPlayer].push(card);
 
+  openTacticDrawModal(card);
+
   const actSlot = document.getElementById('act-slot');
   actSlot.innerHTML = `
     <div class="card-3d-wrapper deal-anim" style="cursor:default;">
@@ -1888,12 +1932,21 @@ function applyHandCard(player, cardIndex) {
   } else if (card.type === 'swap') {
     if (state.shields[opponent]) {
       state.shields[opponent] = false;
+      showToast('Rakibinizin Koruma Kalkanı Puan Takasını engelledi!');
       actionMsg = `<b style="color:#ff8a80;">KALKAN DEVREDE!</b> Rakibinizin Koruma Kalkanı Puan Takasını engelledi!`;
     } else {
-      const temp = state.scores.blue;
-      state.scores.blue = state.scores.red;
-      state.scores.red = temp;
-      actionMsg = `<b style="color:#e4c7ff;">PUAN TAKASI!</b> Skorlar rakibinizle yer değiştirdi! Şimdi soruyu (${state.currentCardPoints} Puan) cevaplayın.`;
+      const oldBlue = state.scores.blue;
+      const oldRed = state.scores.red;
+      state.scores.blue = oldRed;
+      state.scores.red = oldBlue;
+
+      if (oldBlue === oldRed) {
+        showToast(`Puan Takası kullanıldı! İki puan da <b>${oldBlue}</b> olduğu için skorlar aynı kaldı.`);
+        actionMsg = `<b style="color:#e4c7ff;">PUAN TAKASI:</b> İki oyuncunun puanı da <b>${oldBlue}</b> olduğu için skor değişmedi. Şimdi soruyu (${state.currentCardPoints} Puan) cevaplayın.`;
+      } else {
+        showToast(`Puan Takası tamamlandı! Mavi: <b>${state.scores.blue}p</b> • Kırmızı: <b>${state.scores.red}p</b>`);
+        actionMsg = `<b style="color:#e4c7ff;">PUAN TAKASI!</b> Puanlar yer değiştirdi (Mavi: <b>${state.scores.blue}p</b>, Kırmızı: <b>${state.scores.red}p</b>). Şimdi soruyu (${state.currentCardPoints} Puan) cevaplayın.`;
+      }
     }
   } else if (card.type === 'sharp_eye') {
     state.sharpEyeActive = true;

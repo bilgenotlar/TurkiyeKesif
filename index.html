@@ -239,6 +239,26 @@
   .btn-red { background: #b8372c; color: #fff; }
   .btn-pass { background: #7a3e26; color: #ffe6db; border: 1px solid #b56545; }
 
+  .btn-wiki {
+    background: linear-gradient(180deg, #e9dcc4, #cbb795);
+    color: #241911;
+    border: 1.5px solid #8a6d45;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 9px;
+    font-weight: 800;
+    font-size: 0.84rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+  .btn-wiki:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+  }
+
   /* FİZİKİ OYUN MASASI */
   .table-surface {
     flex: 1;
@@ -1018,11 +1038,20 @@
   }
   .zoom-card-box { display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .zoom-card-box img {
-    max-height: 72vh; max-width: 42vw; border-radius: 14px;
+    max-height: 68vh; max-width: 42vw; border-radius: 14px;
     box-shadow: 0 12px 35px rgba(0,0,0,0.75); border: 3px solid #f0dfc4;
   }
+  .zoom-footer-actions {
+    width: 100%;
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
   @media (max-width: 768px) {
-    .zoom-card-box img { max-width: 82vw; max-height: 55vh; }
+    .zoom-card-box img { max-width: 82vw; max-height: 50vh; }
   }
 </style>
 </head>
@@ -1321,7 +1350,10 @@
       <span id="zoom-back-caption" style="font-size:0.8rem; font-weight:700; color:#8ce0a8;">ARKA YÜZ (CEVAP HARİTASI)</span>
       <img id="zoom-back-img" src="" alt="Kart Arka Yüz">
     </div>
-    <div style="width:100%; text-align:center; margin-top:8px;">
+    <div class="zoom-footer-actions">
+      <a id="zoom-wiki-link" class="btn-wiki" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">
+        Wikipedia'da İncele
+      </a>
       <button class="btn-dark" onclick="closeZoomModal()">Kapat</button>
     </div>
   </div>
@@ -1345,55 +1377,55 @@ const FALLBACK_QUESTION_CARDS = [
     id: 'galata', title: 'Galata Kulesi', city: 'İstanbul', level: 'kolay',
     region: 'Marmara', theme: 'tarih',
     front: 'gorseller/TKO_Kolay_Galata_Front.jpeg', back: 'gorseller/TKO_Kolay_Galata_Back.jpeg',
-    x: 21.2, y: 31.7, tolerance: 5.5
+    x: 21.2, y: 31.7, tolerance: 5.5, wikipedia: ''
   },
   {
     id: 'kapadokya', title: 'Peri Bacaları (Kapadokya)', city: 'Nevşehir', level: 'kolay',
     region: 'İç Anadolu', theme: 'doga',
     front: 'gorseller/TKO_Kolay_Kapadokya_Front.jpeg', back: 'gorseller/TKO_Kolay_Kapadokya_Back.jpeg',
-    x: 47.0, y: 58.5, tolerance: 6.0
+    x: 47.0, y: 58.5, tolerance: 6.0, wikipedia: ''
   },
   {
     id: 'pamukkale', title: 'Pamukkale Travertenleri', city: 'Denizli', level: 'kolay',
     region: 'Ege', theme: 'doga',
     front: 'gorseller/TKO_Kolay_Pamukkale_Front.jpeg', back: 'gorseller/TKO_Kolay_Pamukkale_Back.jpeg',
-    x: 21.8, y: 67.5, tolerance: 6.0
+    x: 21.8, y: 67.5, tolerance: 6.0, wikipedia: ''
   },
   {
     id: 'anitkabir', title: 'Anıtkabir', city: 'Ankara', level: 'kolay',
     region: 'İç Anadolu', theme: 'tarih',
     front: 'gorseller/TKO_Kolay_Anitkabir_Front.jpeg', back: 'gorseller/TKO_Kolay_Anitkabir_Back.jpeg',
-    x: 38.5, y: 44.5, tolerance: 6.0
+    x: 38.5, y: 44.5, tolerance: 6.0, wikipedia: ''
   },
   {
     id: 'efes', title: 'Efes Antik Kenti', city: 'İzmir', level: 'kolay',
     region: 'Ege', theme: 'tarih',
     front: 'gorseller/TKO_Kolay_Efes_Front.jpeg', back: 'gorseller/TKO_Kolay_Efes_Back.jpeg',
-    x: 15.2, y: 62.5, tolerance: 6.0
+    x: 15.2, y: 62.5, tolerance: 6.0, wikipedia: ''
   },
   {
     id: 'sumela', title: 'Sümela Manastırı', city: 'Trabzon', level: 'kolay',
     region: 'Karadeniz', theme: 'tarih',
     front: 'gorseller/TKO_Zor_Sumela_Front.jpeg', back: 'gorseller/TKO_Kolay_Sumela_Back.jpeg',
-    x: 72.2, y: 34.5, tolerance: 6.0
+    x: 72.2, y: 34.5, tolerance: 6.0, wikipedia: ''
   },
   {
     id: 'uludag', title: 'Uludağ Milli Parkı', city: 'Bursa', level: 'kolay',
     region: 'Marmara', theme: 'doga',
     front: 'gorseller/TKO_Kolay_Uludag_Front.jpeg', back: 'gorseller/TKO_Kolay_Uludag_Back.jpeg',
-    x: 23.5, y: 39.0, tolerance: 6.0
+    x: 23.5, y: 39.0, tolerance: 6.0, wikipedia: ''
   },
   {
     id: 'duden', title: 'Düden Şelalesi', city: 'Antalya', level: 'kolay',
     region: 'Akdeniz', theme: 'doga',
     front: 'gorseller/TKO_Kolay_Duden_Front.jpeg', back: 'gorseller/TKO_Kolay_Duden_Back.jpeg',
-    x: 29.5, y: 76.5, tolerance: 6.0
+    x: 29.5, y: 76.5, tolerance: 6.0, wikipedia: ''
   },
   {
     id: 'safranbolu', title: 'Tarihi Safranbolu Evleri', city: 'Karabük', level: 'kolay',
     region: 'Karadeniz', theme: 'tarih',
     front: 'gorseller/TKO_Kolay_Safranbolu_Front.jpeg', back: 'gorseller/TKO_Kolay_Safranbolu_Back.jpeg',
-    x: 37.2, y: 31.0, tolerance: 6.0
+    x: 37.2, y: 31.0, tolerance: 6.0, wikipedia: ''
   }
 ];
 
@@ -1573,6 +1605,15 @@ let state = {
 
 const CROWN_SVG = `<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18v2H3v-2zm0-11l5 4 4-6 4 6 5-4-2 9H5L3 7z"/></svg>`;
 
+function getWikipediaUrlForCard(card) {
+  const custom = String((card && card.wikipedia) || '').trim();
+  if (custom) {
+    return /^https?:\/\//i.test(custom) ? custom : 'https://' + custom;
+  }
+  const query = encodeURIComponent(String((card && card.title) || '').trim());
+  return `https://tr.wikipedia.org/wiki/Special:Search?search=${query}`;
+}
+
 function saveOpenedCardsToStorage() {
   try {
     localStorage.setItem(STORAGE_OPENED_KEY, JSON.stringify(state.openedCards));
@@ -1596,6 +1637,26 @@ function clearOpenedCardsStorage() {
   } catch (e) {}
 }
 
+function syncOpenedCardsWithCatalog() {
+  if (!Array.isArray(state.openedCards) || state.openedCards.length === 0) return;
+  let changed = false;
+  state.openedCards = state.openedCards.map(item => {
+    const fresh = QUESTION_CARDS.find(q => q.id === item.id);
+    if (fresh) {
+      const nextWiki = fresh.wikipedia || item.wikipedia || '';
+      if (nextWiki !== item.wikipedia) changed = true;
+      return {
+        ...item,
+        title: fresh.title || item.title,
+        city: fresh.city || item.city,
+        wikipedia: nextWiki
+      };
+    }
+    return item;
+  });
+  if (changed) saveOpenedCardsToStorage();
+}
+
 function recordOpenedCard(question, player) {
   if (!question) return;
   const existing = state.openedCards.find(item => item.id === question.id);
@@ -1609,6 +1670,7 @@ function recordOpenedCard(question, player) {
     region: question.region,
     front: question.front,
     back: question.back,
+    wikipedia: question.wikipedia || '',
     player,
     outcome: 'open'
   });
@@ -1627,8 +1689,9 @@ function updateOpenedCardOutcome(questionId, outcome) {
 function openOpenedCardById(cardId) {
   const card = state.openedCards.find(c => c.id === cardId);
   if (!card) return;
+  const freshMeta = QUESTION_CARDS.find(q => q.id === card.id) || card;
   playTone('card');
-  openZoomModal(card.front, card.back, true);
+  openZoomModal(card.front, card.back, true, getWikipediaUrlForCard(freshMeta), freshMeta.title);
 }
 
 function renderOpenedCards() {
@@ -1797,6 +1860,7 @@ function initState(sourceLabel = '', keepSavedOpened = false) {
 
   if (keepSavedOpened) {
     state.openedCards = loadOpenedCardsFromStorage();
+    syncOpenedCardsWithCatalog();
     state.usedQuestions = state.openedCards.map(c => c.id);
   } else {
     state.openedCards = [];
@@ -1843,7 +1907,8 @@ async function loadCardsFromJson(keepSavedOpened = false) {
           back: String(item.back || 'gorseller/TKO_Kart_Arka.jpeg'),
           x: Number(item.x ?? 50),
           y: Number(item.y ?? 50),
-          tolerance: Number(item.tolerance ?? 6.0)
+          tolerance: Number(item.tolerance ?? 6.0),
+          wikipedia: String(item.wikipedia || item.wikiUrl || '').trim()
         }));
         initState('kartlar.json', keepSavedOpened);
         return;
@@ -2118,7 +2183,7 @@ function drawDifficultyCard() {
 
   const diffSlot = document.getElementById('diff-slot');
   diffSlot.innerHTML = `
-    <div class="card-3d-wrapper deal-anim" onclick="openZoomModal('${card.img}', '')">
+    <div class="card-3d-wrapper deal-anim" onclick="openZoomModal('${card.img}', '', false, '', '${card.label}')">
       <div class="card-face">
         <img src="${card.img}" alt="${card.label}">
       </div>
@@ -2259,7 +2324,7 @@ function openQuestionCard(level) {
   qSlot.className = `active-question-slot ${rule.slotClass}`;
   qSlot.innerHTML = `
     <div class="difficulty-ribbon ${rule.ribbonClass}">${rule.label} • ${rule.base} PUAN</div>
-    <div class="card-3d-wrapper deal-anim" onclick="openZoomModal('${selected.front}', '${selected.back}')">
+    <div class="card-3d-wrapper deal-anim" onclick="openZoomModal('${selected.front}', '${selected.back}', false, '', '${selected.title}')">
       <div id="active-card-3d" class="card-3d-inner">
         <div class="card-face front">
           <img src="${selected.front}" alt="${selected.title}">
@@ -2567,7 +2632,7 @@ function resetGame() {
   openTurnDrawModal();
 }
 
-function openZoomModal(frontSrc, backSrc, forceShowBack = false) {
+function openZoomModal(frontSrc, backSrc, forceShowBack = false, wikiUrl = '', cardTitle = '') {
   document.getElementById('zoom-front-img').src = frontSrc;
   const backWrap = document.getElementById('zoom-back-wrap');
   if (backSrc && (state.canFlip || forceShowBack)) {
@@ -2576,6 +2641,17 @@ function openZoomModal(frontSrc, backSrc, forceShowBack = false) {
   } else {
     backWrap.style.display = 'none';
   }
+
+  const wikiBtn = document.getElementById('zoom-wiki-link');
+  if (forceShowBack && wikiUrl) {
+    wikiBtn.href = wikiUrl;
+    wikiBtn.title = cardTitle ? `${cardTitle} — Wikipedia sayfasını yeni sekmede aç` : 'Wikipedia sayfasını yeni sekmede aç';
+    wikiBtn.style.display = 'inline-flex';
+  } else {
+    wikiBtn.removeAttribute('href');
+    wikiBtn.style.display = 'none';
+  }
+
   document.getElementById('zoom-modal').classList.add('open');
 }
 

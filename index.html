@@ -371,7 +371,6 @@
 
   /* AKTİF SORU KARTI VE ZORLUK MÜHRÜ */
   .question-stage {
-    flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -379,7 +378,7 @@
   }
 
   .active-question-slot {
-    width: 200px;
+    width: 186px;
     aspect-ratio: 2 / 3;
     border-radius: 13px;
     border: 3px dashed rgba(255,255,255,0.25);
@@ -422,15 +421,15 @@
   .ribbon-zor   { background: #b8281c; }
 
   .hint-text {
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: #efe5d6;
     text-align: center;
-    line-height: 1.45;
+    line-height: 1.42;
     background: rgba(0,0,0,0.32);
-    padding: 8px 10px;
+    padding: 7px 10px;
     border-radius: 8px;
     width: 100%;
-    min-height: 58px;
+    min-height: 52px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -438,6 +437,91 @@
 
   .action-buttons {
     display: flex; gap: 8px; width: 100%; justify-content: center; flex-wrap: wrap;
+  }
+
+  /* AÇILAN KARTLAR BÖLMESİ (SOL PANEL ALT BOŞLUK) */
+  .opened-cards-section {
+    border-top: 1px solid rgba(255,255,255,0.14);
+    padding-top: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .opened-count-pill {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #f3d085;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(212, 160, 56, 0.35);
+    padding: 1px 7px;
+    border-radius: 10px;
+  }
+
+  .opened-cards-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 3px 2px 6px;
+    scrollbar-width: thin;
+    scrollbar-color: #634635 rgba(0,0,0,0.2);
+  }
+
+  .opened-empty-box {
+    width: 100%;
+    border: 1.5px dashed rgba(255,255,255,0.2);
+    border-radius: 9px;
+    background: rgba(0,0,0,0.16);
+    padding: 12px 10px;
+    text-align: center;
+    font-size: 0.72rem;
+    color: #cbbba4;
+  }
+
+  .opened-thumb-card {
+    flex: 0 0 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
+    transition: transform 0.18s ease;
+  }
+  .opened-thumb-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .opened-thumb-frame {
+    position: relative;
+    width: 64px;
+    aspect-ratio: 2 / 3;
+    border-radius: 7px;
+    overflow: hidden;
+    border: 1.5px solid #cbb89d;
+    background: #f5eedc;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+  }
+  .opened-thumb-frame.outcome-correct {
+    border-color: #46b572;
+  }
+  .opened-thumb-frame.outcome-wrong {
+    border-color: #d95b4e;
+  }
+  .opened-thumb-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .opened-thumb-label {
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: #efe5d6;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
   }
 
   /* SAĞ HARİTA TAHTASI VE 0-1000 PUAN BAREMLERİ */
@@ -825,9 +909,62 @@
   .modal-card {
     background: var(--parchment); color: var(--ink);
     border-radius: 16px; padding: 24px;
-    max-width: 500px; width: 100%; text-align: center;
+    max-width: 540px; width: 100%; text-align: center;
     box-shadow: 0 20px 50px rgba(0,0,0,0.7);
     border: 4px solid #c9b393;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .gameover-opened-box {
+    background: rgba(44, 30, 22, 0.06);
+    border: 1.5px solid #c9b393;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 18px;
+    text-align: left;
+  }
+
+  .gameover-opened-title {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #3d2e1e;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .gameover-opened-grid {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .gameover-card-item {
+    flex: 0 0 68px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    cursor: pointer;
+  }
+  .gameover-card-item img {
+    width: 68px;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: 7px;
+    border: 1.5px solid #9c8466;
+    background: #f5eedc;
+  }
+  .gameover-card-item span {
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: #2c241b;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .tactic-preview-card {
@@ -952,7 +1089,7 @@
 </header>
 
 <main class="table-surface">
-  <!-- SOL ALAN: İKİ AYRI DESTE VE AKTİF SORU KARTI -->
+  <!-- SOL ALAN: İKİ AYRI DESTE, AKTİF SORU KARTI VE AÇILAN KARTLAR -->
   <section class="cards-zone">
     <div class="decks-grid">
       <!-- 1A. ZORLUK DESTESİ -->
@@ -1007,6 +1144,17 @@
       <div class="action-buttons">
         <button id="btn-pass" class="btn-pass" onclick="passTurn()" disabled title="Tahmin yapmadan sırayı salar (-30p)">Pas Geç (-30p)</button>
         <button id="btn-flip" class="btn-dark" onclick="toggleCardFlip()" disabled title="Cevap verildikten sonra aktif olur">Kartı Çevir</button>
+      </div>
+    </div>
+
+    <!-- AÇILAN KARTLAR -->
+    <div class="opened-cards-section">
+      <div class="zone-title">
+        <span>Açılan Kartlar</span>
+        <span id="opened-cards-count" class="opened-count-pill">0</span>
+      </div>
+      <div id="opened-cards-strip" class="opened-cards-strip">
+        <div class="opened-empty-box">Henüz kart açılmadı. Ön ve arka yüzünü görmek için açılan kartlara tıklayın.</div>
       </div>
     </div>
   </section>
@@ -1135,7 +1283,7 @@
   <div class="modal-card">
     <h2 id="gameover-heading" style="margin-bottom:8px; color:#2c1e16;">KEŞİF TAMAMLANDI!</h2>
     <p id="winner-text" style="font-size:1.15rem; font-weight:800; margin-bottom:16px;"></p>
-    <div style="display:flex; justify-content:space-around; background:rgba(0,0,0,0.06); padding:14px; border-radius:12px; margin-bottom:18px; gap:10px;">
+    <div style="display:flex; justify-content:space-around; background:rgba(0,0,0,0.06); padding:14px; border-radius:12px; margin-bottom:14px; gap:10px;">
       <div>
         <strong style="color:var(--blue-player);">MAVİ OYUNCU</strong>
         <div id="final-blue-score" style="font-size:1.45rem; font-weight:900;">0</div>
@@ -1149,6 +1297,15 @@
         <div id="final-red-cities" style="font-size:0.78rem;">0 Şehir</div>
       </div>
     </div>
+
+    <div class="gameover-opened-box">
+      <div class="gameover-opened-title">
+        <span>AÇILAN KARTLAR (ÖN &amp; ARKA YÜZ İÇİN TIKLAYIN)</span>
+        <span id="gameover-opened-count">0</span>
+      </div>
+      <div id="gameover-opened-grid" class="gameover-opened-grid"></div>
+    </div>
+
     <button class="btn-gold" onclick="closeGameOverAndReset()">Yeni Oyun Başlat</button>
   </div>
 </div>
@@ -1157,11 +1314,11 @@
 <div id="zoom-modal" class="modal-backdrop" onclick="closeZoomModal()">
   <div class="zoom-container" onclick="event.stopPropagation()">
     <div class="zoom-card-box">
-      <span style="font-size:0.8rem; font-weight:700; color:#f3d085;">ÖN YÜZ</span>
+      <span id="zoom-front-caption" style="font-size:0.8rem; font-weight:700; color:#f3d085;">ÖN YÜZ</span>
       <img id="zoom-front-img" src="" alt="Kart Ön Yüz">
     </div>
     <div id="zoom-back-wrap" class="zoom-card-box" style="display:none;">
-      <span style="font-size:0.8rem; font-weight:700; color:#8ce0a8;">ARKA YÜZ (CEVAP HARİTASI)</span>
+      <span id="zoom-back-caption" style="font-size:0.8rem; font-weight:700; color:#8ce0a8;">ARKA YÜZ (CEVAP HARİTASI)</span>
       <img id="zoom-back-img" src="" alt="Kart Arka Yüz">
     </div>
     <div style="width:100%; text-align:center; margin-top:8px;">
@@ -1171,6 +1328,8 @@
 </div>
 
 <script>
+const STORAGE_OPENED_KEY = 'tko_opened_cards_v1';
+
 const LEVEL_RULES = {
   kolay: { label: 'KOLAY SORU', base: 100, hint: 50,  pass: 30, wrong: 50, ribbonClass: 'ribbon-kolay', slotClass: 'lvl-kolay' },
   orta:  { label: 'ORTA SORU',  base: 150, hint: 75,  pass: 30, wrong: 50, ribbonClass: 'ribbon-orta',  slotClass: 'lvl-orta'  },
@@ -1215,7 +1374,7 @@ const FALLBACK_QUESTION_CARDS = [
   {
     id: 'sumela', title: 'Sümela Manastırı', city: 'Trabzon', level: 'kolay',
     region: 'Karadeniz', theme: 'tarih',
-    front: 'gorseller/TKO_Kolay_Sumela_Front.jpeg', back: 'gorseller/TKO_Kolay_Sumela_Back.jpeg',
+    front: 'gorseller/TKO_Zor_Sumela_Front.jpeg', back: 'gorseller/TKO_Kolay_Sumela_Back.jpeg',
     x: 72.2, y: 34.5, tolerance: 6.0
   },
   {
@@ -1391,6 +1550,7 @@ let state = {
   },
   earnedBadges: { blue: [], red: [] },
   hiddenTreasures: {},
+  openedCards: [],
   fogActiveForNextTurn: false,
   fogCurrentTurn: false,
   diffDeck: [],
@@ -1412,6 +1572,105 @@ let state = {
 };
 
 const CROWN_SVG = `<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18v2H3v-2zm0-11l5 4 4-6 4 6 5-4-2 9H5L3 7z"/></svg>`;
+
+function saveOpenedCardsToStorage() {
+  try {
+    localStorage.setItem(STORAGE_OPENED_KEY, JSON.stringify(state.openedCards));
+  } catch (e) {}
+}
+
+function loadOpenedCardsFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_OPENED_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function clearOpenedCardsStorage() {
+  try {
+    localStorage.removeItem(STORAGE_OPENED_KEY);
+  } catch (e) {}
+}
+
+function recordOpenedCard(question, player) {
+  if (!question) return;
+  const existing = state.openedCards.find(item => item.id === question.id);
+  if (existing) return;
+
+  state.openedCards.push({
+    id: question.id,
+    title: question.title,
+    city: question.city,
+    level: question.level,
+    region: question.region,
+    front: question.front,
+    back: question.back,
+    player,
+    outcome: 'open'
+  });
+  saveOpenedCardsToStorage();
+  renderOpenedCards();
+}
+
+function updateOpenedCardOutcome(questionId, outcome) {
+  const item = state.openedCards.find(c => c.id === questionId);
+  if (!item) return;
+  item.outcome = outcome;
+  saveOpenedCardsToStorage();
+  renderOpenedCards();
+}
+
+function openOpenedCardById(cardId) {
+  const card = state.openedCards.find(c => c.id === cardId);
+  if (!card) return;
+  playTone('card');
+  openZoomModal(card.front, card.back, true);
+}
+
+function renderOpenedCards() {
+  const strip = document.getElementById('opened-cards-strip');
+  const countEl = document.getElementById('opened-cards-count');
+  const goGrid = document.getElementById('gameover-opened-grid');
+  const goCount = document.getElementById('gameover-opened-count');
+
+  countEl.textContent = state.openedCards.length;
+  if (goCount) goCount.textContent = state.openedCards.length;
+
+  if (state.openedCards.length === 0) {
+    strip.innerHTML = '<div class="opened-empty-box">Henüz kart açılmadı. Ön ve arka yüzünü görmek için açılan kartlara tıklayın.</div>';
+    if (goGrid) {
+      goGrid.innerHTML = '<div style="font-size:0.74rem; color:#6b5842; padding:6px;">Bu turda açılan kart kaydı bulunmuyor.</div>';
+    }
+    return;
+  }
+
+  strip.innerHTML = state.openedCards.map(card => {
+    const outcomeClass = card.outcome === 'correct'
+      ? 'outcome-correct'
+      : (card.outcome === 'wrong' || card.outcome === 'pass' ? 'outcome-wrong' : '');
+    return `
+      <div class="opened-thumb-card" onclick="openOpenedCardById('${card.id}')" title="${card.title} (${card.city}) — Ön ve arka yüzü görmek için tıklayın">
+        <div class="opened-thumb-frame ${outcomeClass}">
+          <img src="${card.front}" alt="${card.title}">
+        </div>
+        <div class="opened-thumb-label">${card.title}</div>
+      </div>
+    `;
+  }).join('');
+
+  if (goGrid) {
+    goGrid.innerHTML = state.openedCards.map(card => `
+      <div class="gameover-card-item" onclick="openOpenedCardById('${card.id}')" title="${card.title} (${card.city})">
+        <img src="${card.front}" alt="${card.title}">
+        <span>${card.title}</span>
+      </div>
+    `).join('');
+  }
+}
 
 function renderTrackMilestones() {
   const step = 100;
@@ -1507,7 +1766,7 @@ function resetTableSlots() {
   qSlot.innerHTML = '<span style="font-size:0.78rem; color:#cbbba4; text-align:center; padding:14px;">Sıranızda kart açmak için <b>Kart Çek</b> destesine tıklayın</span>';
 }
 
-function initState(sourceLabel = '') {
+function initState(sourceLabel = '', keepSavedOpened = false) {
   if (state.autoNextTimer) clearTimeout(state.autoNextTimer);
   state.diffDeck = shuffle(DIFFICULTY_TEMPLATES);
   state.actionDeck = shuffle(ACTION_TEMPLATES);
@@ -1535,7 +1794,17 @@ function initState(sourceLabel = '') {
   state.earnedBadges = { blue: [], red: [] };
   state.fogActiveForNextTurn = false;
   state.fogCurrentTurn = false;
+
+  if (keepSavedOpened) {
+    state.openedCards = loadOpenedCardsFromStorage();
+    state.usedQuestions = state.openedCards.map(c => c.id);
+  } else {
+    state.openedCards = [];
+    clearOpenedCardsStorage();
+  }
+
   seedHiddenTreasures();
+  renderOpenedCards();
 
   closeTacticModal();
   closeTacticDrawModal();
@@ -1554,7 +1823,7 @@ function initState(sourceLabel = '') {
   updateUI();
 }
 
-async function loadCardsFromJson() {
+async function loadCardsFromJson(keepSavedOpened = false) {
   const candidateUrls = ['./kartlar.json', './gorseller/kartlar.json'];
   for (const url of candidateUrls) {
     try {
@@ -1576,7 +1845,7 @@ async function loadCardsFromJson() {
           y: Number(item.y ?? 50),
           tolerance: Number(item.tolerance ?? 6.0)
         }));
-        initState('kartlar.json');
+        initState('kartlar.json', keepSavedOpened);
         return;
       }
     } catch (err) {
@@ -1584,7 +1853,7 @@ async function loadCardsFromJson() {
     }
   }
   QUESTION_CARDS = [...FALLBACK_QUESTION_CARDS];
-  initState('dahili liste');
+  initState('dahili liste', keepSavedOpened);
 }
 
 function renderHandCards(player) {
@@ -1984,6 +2253,8 @@ function openQuestionCard(level) {
   state.canFlip = false;
   state.awaitingGuess = true;
 
+  recordOpenedCard(selected, state.currentPlayer);
+
   const qSlot = document.getElementById('question-slot');
   qSlot.className = `active-question-slot ${rule.slotClass}`;
   qSlot.innerHTML = `
@@ -2030,6 +2301,7 @@ function passTurn() {
   if (!state.isFlipped) toggleCardFlip();
 
   adjustScore(state.currentPlayer, -penalty);
+  updateOpenedCardOutcome(q.id, 'pass');
   addPin(q.x, q.y, `Pas (${q.city})`, 'guess-wrong');
 
   document.getElementById('game-hint').innerHTML =
@@ -2172,6 +2444,7 @@ function resolveGuess(isCorrect) {
 
     adjustScore(player, totalEarned);
     state.cities[player] += 1;
+    updateOpenedCardOutcome(q.id, 'correct');
     addPin(q.x, q.y, q.city, player);
 
     const reachedGoal = state.scores[player] >= MAX_TRACK_SCORE;
@@ -2183,6 +2456,7 @@ function resolveGuess(isCorrect) {
     playTone('wrong');
     const penalty = state.currentWrongPenalty;
     adjustScore(player, -penalty);
+    updateOpenedCardOutcome(q.id, 'wrong');
     addPin(q.x, q.y, `Doğrusu: ${q.city}`, 'guess-wrong');
     document.getElementById('game-hint').innerHTML =
       `<b style="color:#ff8a80;">YANLIŞ TAHMİN! (-${penalty} Puan)</b> Doğru konum: <b>${q.city}</b>.<br>Sıra otomatik olarak diğer oyuncuya geçiyor...`;
@@ -2277,6 +2551,7 @@ function showGameOver(goalReached = false) {
   document.getElementById('final-red-rank').textContent = getExplorerRank(r);
   document.getElementById('final-red-cities').textContent = `${state.cities.red} Şehir • ${state.earnedBadges.red.length} Rozet`;
 
+  renderOpenedCards();
   document.getElementById('gameover-modal').classList.add('open');
 }
 
@@ -2288,14 +2563,14 @@ function closeGameOverAndReset() {
 function resetGame() {
   state.scores = { blue: 0, red: 0 };
   state.cities = { blue: 0, red: 0 };
-  loadCardsFromJson();
+  loadCardsFromJson(false);
   openTurnDrawModal();
 }
 
-function openZoomModal(frontSrc, backSrc) {
+function openZoomModal(frontSrc, backSrc, forceShowBack = false) {
   document.getElementById('zoom-front-img').src = frontSrc;
   const backWrap = document.getElementById('zoom-back-wrap');
-  if (backSrc && state.canFlip) {
+  if (backSrc && (state.canFlip || forceShowBack)) {
     document.getElementById('zoom-back-img').src = backSrc;
     backWrap.style.display = 'flex';
   } else {
@@ -2309,7 +2584,7 @@ function closeZoomModal() {
 }
 
 renderTrackMilestones();
-loadCardsFromJson();
+loadCardsFromJson(true);
 </script>
 </body>
 </html>

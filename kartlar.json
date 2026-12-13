@@ -10,7 +10,8 @@
     "back": "gorseller/TKO_Kolay_Galata_Back.jpeg",
     "x": 21.2,
     "y": 31.7,
-    "tolerance": 5.5
+    "tolerance": 5.5,
+    "wikipedia": "https://tr.wikipedia.org/wiki/Galata_Kulesi"
   },
   {
     "id": "kapadokya",
@@ -66,7 +67,7 @@
   },
   {
     "id": "sumela",
-    "title": "Sümela",
+    "title": "Sümela Manastırı",
     "city": "Trabzon",
     "level": "kolay",
     "region": "Karadeniz",
@@ -75,7 +76,8 @@
     "back": "gorseller/TKO_Kolay_Sumela_Back.jpeg",
     "x": 72.4,
     "y": 34.7,
-    "tolerance": 6
+    "tolerance": 6,
+    "wikipedia": ""
   },
   {
     "id": "uludag",
@@ -209,7 +211,7 @@
   },
   {
     "id": "akdamar",
-    "title": "Akdamar",
+    "title": "Akdamar Adası",
     "city": "Van",
     "level": "orta",
     "region": "Doğu Anadolu",
@@ -218,7 +220,8 @@
     "back": "gorseller/TKO_Orta_Akdamar_Back.jpeg",
     "x": 89,
     "y": 59,
-    "tolerance": 6
+    "tolerance": 6,
+    "wikipedia": ""
   },
   {
     "id": "balikligol",
@@ -248,7 +251,7 @@
   },
   {
     "id": "ishakpasa",
-    "title": "İshak Paşa",
+    "title": "İshak Paşa Sarayı",
     "city": "Ağrı",
     "level": "orta",
     "region": "Doğu Anadolu",
@@ -257,11 +260,12 @@
     "back": "gorseller/TKO_Orta_IshakPasa_Back.jpeg",
     "x": 88.4,
     "y": 48,
-    "tolerance": 6
+    "tolerance": 6,
+    "wikipedia": ""
   },
   {
     "id": "troya",
-    "title": "Troya",
+    "title": "Troya Antik Kenti",
     "city": "Çanakkale",
     "level": "orta",
     "region": "Marmara",
@@ -270,7 +274,8 @@
     "back": "gorseller/TKO_Orta_Troya_Back.jpeg",
     "x": 8.9,
     "y": 42,
-    "tolerance": 6
+    "tolerance": 6,
+    "wikipedia": ""
   },
   {
     "id": "alacahoyuk",
@@ -378,7 +383,7 @@
   },
   {
     "id": "aspendos",
-    "title": "Aspendos",
+    "title": "Aspendos Tiyatrosu",
     "city": "Antalya",
     "level": "kolay",
     "region": "Akdeniz",
@@ -387,7 +392,8 @@
     "back": "gorseller/TKO_Kolay_Aspendos_Back.jpeg",
     "x": 27.5,
     "y": 75.9,
-    "tolerance": 6
+    "tolerance": 6,
+    "wikipedia": ""
   },
   {
     "id": "ihlara",
@@ -469,7 +475,7 @@
   },
   {
     "id": "assos",
-    "title": "Assos",
+    "title": "Assos Antik Kenti",
     "city": "Çanakkale",
     "level": "orta",
     "region": "Marmara",
@@ -478,11 +484,12 @@
     "back": "gorseller/TKO_Orta_Assos_Back.jpeg",
     "x": 9.5,
     "y": 45.3,
-    "tolerance": 6
+    "tolerance": 6,
+    "wikipedia": ""
   },
   {
     "id": "harput",
-    "title": "Harput",
+    "title": "Harput Kalesi",
     "city": "Elazığ",
     "level": "orta",
     "region": "Doğu Anadolu",
@@ -491,11 +498,12 @@
     "back": "gorseller/TKO_Orta_Harput_Back.jpeg",
     "x": 70.4,
     "y": 59.2,
-    "tolerance": 6
+    "tolerance": 6,
+    "wikipedia": ""
   },
   {
     "id": "perge",
-    "title": "Perge",
+    "title": "Perge Antik Kenti",
     "city": "Antalya",
     "level": "orta",
     "region": "Akdeniz",
@@ -504,7 +512,8 @@
     "back": "gorseller/TKO_Orta_Perge_Back.jpeg",
     "x": 26.8,
     "y": 80.4,
-    "tolerance": 6
+    "tolerance": 6,
+    "wikipedia": ""
   },
   {
     "id": "karacamagarasi",
@@ -534,7 +543,7 @@
   },
   {
     "id": "gordion",
-    "title": "Gordion",
+    "title": "Gordion Antik Kenti",
     "city": "Ankara",
     "level": "orta",
     "region": "İç Anadolu",
@@ -543,7 +552,8 @@
     "back": "gorseller/TKO_Orta_Gordion_Back.jpeg",
     "x": 37,
     "y": 43.5,
-    "tolerance": 6
+    "tolerance": 6,
+    "wikipedia": ""
   },
   {
     "id": "hasankeyf",
@@ -573,7 +583,7 @@
   },
   {
     "id": "aizanoi",
-    "title": "Aizanoi",
+    "title": "Aizanoi Antik Kenti",
     "city": "Kütahya",
     "level": "orta",
     "region": "Ege",
@@ -582,7 +592,8 @@
     "back": "gorseller/TKO_Orta_Aizanoi_Back.jpeg",
     "x": 23.4,
     "y": 51.6,
-    "tolerance": 6
+    "tolerance": 6,
+    "wikipedia": ""
   },
   {
     "id": "zerzevan",
@@ -651,7 +662,7 @@
   },
   {
     "id": "ahlat",
-    "title": "Ahlat Selçuklu",
+    "title": "Ahlat Selçuklu Mezarlığı",
     "city": "Bitlis",
     "level": "zor",
     "region": "Doğu Anadolu",
@@ -660,7 +671,8 @@
     "back": "gorseller/TKO_Zor_Ahlat_Back.jpeg",
     "x": 83.4,
     "y": 61.2,
-    "tolerance": 6
+    "tolerance": 6,
+    "wikipedia": ""
   },
   {
     "id": "coruh",
@@ -677,7 +689,7 @@
   },
   {
     "id": "dara",
-    "title": "Dara Antikkenti",
+    "title": "Dara Antik Kenti",
     "city": "Mardin",
     "level": "zor",
     "region": "Güneydoğu",
@@ -686,7 +698,8 @@
     "back": "gorseller/TKO_Zor_Dara_Back.jpeg",
     "x": 76.9,
     "y": 71.4,
-    "tolerance": 6
+    "tolerance": 6,
+    "wikipedia": ""
   },
   {
     "id": "sagalassos",

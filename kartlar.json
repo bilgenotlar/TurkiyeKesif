@@ -577,9 +577,10 @@
     "theme": "doga",
     "front": "gorseller/TKO_Orta_Salda_Front.jpeg",
     "back": "gorseller/TKO_Orta_Salda_Back.jpeg",
-    "x": 50,
-    "y": 50,
-    "tolerance": 6
+    "x": 25.9,
+    "y": 70.8,
+    "tolerance": 6,
+    "wikipedia": ""
   },
   {
     "id": "aizanoi",

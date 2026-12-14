@@ -750,24 +750,6 @@
     pointer-events: none;
   }
 
-  /* İSİMLİ HARİTA KATMANI (ANA HARİTA SINIRLARINA KALİBRELİ HİZALAMA) */
-  .named-map-overlay {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: fill;
-    pointer-events: none;
-    z-index: 3;
-    opacity: 0;
-    transition: opacity 0.25s ease;
-    transform-origin: center center;
-    transform: translate(0.25%, 3.15%) scale(0.922, 0.875);
-  }
-  .named-map-overlay.visible {
-    opacity: 1;
-  }
-
   /* BÖLGE DARALTMA (UYDU SPOTU) VE SİS BULUTU EFEKTİ */
   .region-spotlight {
     position: absolute;
@@ -914,24 +896,6 @@
     display: none;
     z-index: 12;
     transform: translate(-50%, -50%);
-  }
-
-  .magnifier-named-layer {
-    position: absolute;
-    top: 0;
-    left: 0;
-    pointer-events: none;
-    display: none;
-  }
-  .magnifier-named-layer.visible {
-    display: block;
-  }
-  .magnifier-named-layer img {
-    width: 100%;
-    height: 100%;
-    object-fit: fill;
-    transform-origin: center center;
-    transform: translate(0.25%, 3.15%) scale(0.922, 0.875);
   }
 
   .magnifier-lens::after {
@@ -1266,17 +1230,12 @@
            onmousemove="handleMapMove(event)"
            onmouseleave="hideMagnifier()">
         <img id="turkey-map-img" class="base-map-img" src="gorseller/TKO_Harita.jpeg" alt="Türkiye Haritası">
-        <img id="named-map-overlay" class="named-map-overlay" src="gorseller/TKO_Harita_Isimli.jpeg" alt="Türkiye Şehir İsimleri Haritası">
         <div id="region-spotlight" class="region-spotlight"></div>
         <div id="fog-overlay" class="fog-overlay">
           <div class="fog-badge">Sürpriz Sis Bulutu! Bu tur görüş kısıtlı ve büyüteç kapalı</div>
         </div>
         <div id="pins-layer"></div>
-        <div id="magnifier-lens" class="magnifier-lens">
-          <div id="magnifier-named-layer" class="magnifier-named-layer">
-            <img src="gorseller/TKO_Harita_Isimli.jpeg" alt="">
-          </div>
-        </div>
+        <div id="magnifier-lens" class="magnifier-lens"></div>
 
         <!-- SAĞ ALT HARİTA KONTROLLERİ: ŞEHİR İSİMLERİ + BÜYÜTEÇ -->
         <div id="map-bottom-controls" class="map-bottom-controls" onclick="event.stopPropagation()">
@@ -1430,6 +1389,8 @@
 
 <script>
 const STORAGE_OPENED_KEY = 'tko_opened_cards_v1';
+const BASE_MAP_SRC = 'gorseller/TKO_Harita.jpeg';
+const NAMED_MAP_SRC = 'gorseller/TKO_Harita_Isimli.jpeg';
 const CITY_NAMES_PENALTY = 30;
 
 const LEVEL_RULES = {
@@ -1679,8 +1640,13 @@ const CROWN_SVG = `<svg width="10" height="10" viewBox="0 0 24 24" fill="current
 
 function setCityNamesVisibility(visible) {
   state.cityNamesVisible = visible;
-  document.getElementById('named-map-overlay').classList.toggle('visible', visible);
-  document.getElementById('magnifier-named-layer').classList.toggle('visible', visible);
+  const activeSrc = visible ? NAMED_MAP_SRC : BASE_MAP_SRC;
+
+  const mapImg = document.getElementById('turkey-map-img');
+  if (mapImg) mapImg.src = activeSrc;
+
+  const lens = document.getElementById('magnifier-lens');
+  if (lens) lens.style.backgroundImage = `url('${activeSrc}')`;
 
   const btn = document.getElementById('btn-city-names');
   const label = document.getElementById('city-names-label');
@@ -2241,14 +2207,6 @@ function handleMapMove(event) {
   const bgX = -(x * zoom - lens.offsetWidth / 2);
   const bgY = -(y * zoom - lens.offsetHeight / 2);
   lens.style.backgroundPosition = `${bgX}px ${bgY}px`;
-
-  const namedLayer = document.getElementById('magnifier-named-layer');
-  if (namedLayer) {
-    namedLayer.style.width = `${rect.width * zoom}px`;
-    namedLayer.style.height = `${rect.height * zoom}px`;
-    namedLayer.style.left = `${bgX}px`;
-    namedLayer.style.top = `${bgY}px`;
-  }
 }
 
 function hideMagnifier() {

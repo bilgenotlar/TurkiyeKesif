@@ -750,6 +750,33 @@
     pointer-events: none;
   }
 
+  /* ŞEHİR İSİMLERİ KATMANI */
+  .city-labels-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    display: none;
+  }
+  .city-labels-layer.visible {
+    display: block;
+  }
+  .city-label-tag {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-size: clamp(0.46rem, 0.62vw, 0.68rem);
+    font-weight: 800;
+    color: #2c1e16;
+    line-height: 1;
+    white-space: nowrap;
+    letter-spacing: -0.2px;
+    text-shadow:
+      0 0 3px rgba(247, 241, 227, 0.96),
+      0 0 5px rgba(247, 241, 227, 0.96),
+      1px 1px 0 rgba(255, 255, 255, 0.9),
+      -1px -1px 0 rgba(255, 255, 255, 0.9);
+  }
+
   /* BÖLGE DARALTMA (UYDU SPOTU) VE SİS BULUTU EFEKTİ */
   .region-spotlight {
     position: absolute;
@@ -839,12 +866,20 @@
     100% { transform: translate(-50%, calc(-100% - 10px)) scale(1); opacity: 1; }
   }
 
-  /* SAĞ ALT BÜYÜTEÇ BUTONU VE MERCEĞİ */
-  .magnifier-toggle {
+  /* SAĞ ALT HARİTA KONTROL BUTONLARI (ŞEHİR İSİMLERİ + BÜYÜTEÇ) */
+  .map-bottom-controls {
     position: absolute;
     right: 12px;
     bottom: 12px;
     z-index: 15;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .map-pill-btn {
     background: rgba(36, 24, 17, 0.92);
     color: #f7e7ce;
     border: 2px solid #d4a038;
@@ -858,9 +893,17 @@
     gap: 6px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.45);
   }
-  .magnifier-toggle.active {
+  .map-pill-btn.active {
     background: #d4a038;
     color: #1c120c;
+  }
+  .map-pill-btn.city-btn {
+    border-color: #8ab89a;
+  }
+  .map-pill-btn.city-btn.active {
+    background: #2d8a56;
+    border-color: #c8f2d8;
+    color: #ffffff;
   }
 
   .magnifier-lens {
@@ -875,10 +918,25 @@
       inset 0 0 18px rgba(0,0,0,0.25);
     background-image: url('gorseller/TKO_Harita.jpeg');
     background-repeat: no-repeat;
+    overflow: hidden;
     pointer-events: none;
     display: none;
     z-index: 12;
     transform: translate(-50%, -50%);
+  }
+
+  .magnifier-labels-clone {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    display: none;
+  }
+  .magnifier-labels-clone.visible {
+    display: block;
+  }
+  .magnifier-labels-clone .city-label-tag {
+    font-size: 0.9rem;
   }
 
   .magnifier-lens::after {
@@ -890,6 +948,7 @@
     color: rgba(194, 54, 43, 0.75);
     font-size: 1.2rem;
     font-weight: 900;
+    z-index: 2;
   }
 
   /* SÜRPRİZ / ROZET BİLDİRİM PENCERESİ (TOAST) */
@@ -1212,21 +1271,34 @@
            onmousemove="handleMapMove(event)"
            onmouseleave="hideMagnifier()">
         <img id="turkey-map-img" src="gorseller/TKO_Harita.jpeg" alt="Türkiye Haritası">
+        <div id="city-labels-layer" class="city-labels-layer"></div>
         <div id="region-spotlight" class="region-spotlight"></div>
         <div id="fog-overlay" class="fog-overlay">
           <div class="fog-badge">Sürpriz Sis Bulutu! Bu tur görüş kısıtlı ve büyüteç kapalı</div>
         </div>
         <div id="pins-layer"></div>
-        <div id="magnifier-lens" class="magnifier-lens"></div>
+        <div id="magnifier-lens" class="magnifier-lens">
+          <div id="magnifier-labels-clone" class="magnifier-labels-clone"></div>
+        </div>
 
-        <!-- SAĞ ALT BÜYÜTEÇ BUTONU -->
-        <button id="btn-magnifier" class="magnifier-toggle" onclick="toggleMagnifier(event)" title="Harita sınırlarını yakından görmek için büyüteci aç/kapat">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <span id="mag-label">Büyüteç: Kapalı</span>
-        </button>
+        <!-- SAĞ ALT HARİTA KONTROLLERİ: ŞEHİR İSİMLERİ + BÜYÜTEÇ -->
+        <div id="map-bottom-controls" class="map-bottom-controls" onclick="event.stopPropagation()">
+          <button id="btn-city-names" class="map-pill-btn city-btn" onclick="toggleCityNames(event)" disabled title="Haritada 81 ilin adını gösterir. Doğru bilinirse soru puanı 30 puan düşer.">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <span id="city-names-label">Şehir İsimleri (-30p)</span>
+          </button>
+
+          <button id="btn-magnifier" class="map-pill-btn" onclick="toggleMagnifier(event)" title="Harita sınırlarını yakından görmek için büyüteci aç/kapat">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span id="mag-label">Büyüteç: Kapalı</span>
+          </button>
+        </div>
       </div>
 
       <!-- SAĞ BAREM: KIRMIZI OYUNCU (0 -> 1000) -->
@@ -1361,6 +1433,7 @@
 
 <script>
 const STORAGE_OPENED_KEY = 'tko_opened_cards_v1';
+const CITY_NAMES_PENALTY = 30;
 
 const LEVEL_RULES = {
   kolay: { label: 'KOLAY SORU', base: 100, hint: 50,  pass: 30, wrong: 50, ribbonClass: 'ribbon-kolay', slotClass: 'lvl-kolay' },
@@ -1371,6 +1444,91 @@ const LEVEL_RULES = {
 const PASS_PENALTY = 30;
 const WRONG_GUESS_PENALTY = 50;
 const MAX_TRACK_SCORE = 1000;
+
+/* 81 İL MERKEZ KOORDİNATLARI (TKO_Harita.jpeg ÜZERİNDE YÜZDE OLARAK) */
+const TURKEY_CITIES_COORDS = [
+  { name: 'Edirne', x: 10.6, y: 31.0 },
+  { name: 'Kırklareli', x: 14.3, y: 26.5 },
+  { name: 'Tekirdağ', x: 14.2, y: 31.8 },
+  { name: 'İstanbul', x: 19.6, y: 31.6 },
+  { name: 'Çanakkale', x: 11.6, y: 42.8 },
+  { name: 'Kocaeli', x: 24.4, y: 33.8 },
+  { name: 'Yalova', x: 21.8, y: 36.2 },
+  { name: 'Sakarya', x: 27.6, y: 34.8 },
+  { name: 'Bursa', x: 21.6, y: 41.2 },
+  { name: 'Balıkesir', x: 16.5, y: 45.8 },
+  { name: 'Bilecik', x: 25.8, y: 40.6 },
+  { name: 'Düzce', x: 30.2, y: 33.4 },
+  { name: 'Bolu', x: 32.8, y: 36.6 },
+  { name: 'Zonguldak', x: 33.1, y: 29.8 },
+  { name: 'Bartın', x: 35.8, y: 27.6 },
+  { name: 'Karabük', x: 36.7, y: 31.4 },
+  { name: 'Kastamonu', x: 41.2, y: 28.4 },
+  { name: 'Çankırı', x: 40.2, y: 35.8 },
+  { name: 'Sinop', x: 46.8, y: 26.6 },
+  { name: 'İzmir', x: 14.2, y: 58.6 },
+  { name: 'Manisa', x: 17.5, y: 53.8 },
+  { name: 'Aydın', x: 16.4, y: 65.4 },
+  { name: 'Muğla', x: 18.2, y: 72.2 },
+  { name: 'Denizli', x: 21.8, y: 66.2 },
+  { name: 'Uşak', x: 22.8, y: 56.8 },
+  { name: 'Kütahya', x: 23.6, y: 48.8 },
+  { name: 'Eskişehir', x: 29.6, y: 45.8 },
+  { name: 'Afyonkarahisar', x: 28.2, y: 56.8 },
+  { name: 'Burdur', x: 25.8, y: 69.2 },
+  { name: 'Isparta', x: 29.2, y: 66.4 },
+  { name: 'Antalya', x: 29.8, y: 74.2 },
+  { name: 'Ankara', x: 37.2, y: 43.8 },
+  { name: 'Konya', x: 36.2, y: 63.4 },
+  { name: 'Karaman', x: 39.6, y: 72.6 },
+  { name: 'Mersin', x: 42.2, y: 76.8 },
+  { name: 'Kırıkkale', x: 41.4, y: 43.8 },
+  { name: 'Kırşehir', x: 43.2, y: 49.4 },
+  { name: 'Aksaray', x: 42.0, y: 57.6 },
+  { name: 'Niğde', x: 45.2, y: 63.6 },
+  { name: 'Nevşehir', x: 45.4, y: 55.2 },
+  { name: 'Yozgat', x: 48.2, y: 45.8 },
+  { name: 'Çorum', x: 45.4, y: 36.6 },
+  { name: 'Amasya', x: 50.4, y: 35.2 },
+  { name: 'Samsun', x: 51.6, y: 30.2 },
+  { name: 'Tokat', x: 54.0, y: 38.4 },
+  { name: 'Ordu', x: 57.4, y: 34.4 },
+  { name: 'Giresun', x: 61.6, y: 35.4 },
+  { name: 'Trabzon', x: 67.2, y: 34.4 },
+  { name: 'Gümüşhane', x: 65.4, y: 39.2 },
+  { name: 'Bayburt', x: 68.8, y: 39.6 },
+  { name: 'Rize', x: 71.6, y: 33.4 },
+  { name: 'Artvin', x: 76.6, y: 31.8 },
+  { name: 'Ardahan', x: 80.6, y: 31.8 },
+  { name: 'Kars', x: 81.2, y: 37.8 },
+  { name: 'Iğdır', x: 85.4, y: 42.8 },
+  { name: 'Ağrı', x: 81.6, y: 45.8 },
+  { name: 'Erzurum', x: 74.8, y: 42.2 },
+  { name: 'Erzincan', x: 66.2, y: 44.8 },
+  { name: 'Sivas', x: 56.2, y: 46.8 },
+  { name: 'Kayseri', x: 50.4, y: 55.8 },
+  { name: 'Adana', x: 48.8, y: 70.4 },
+  { name: 'Osmaniye', x: 52.6, y: 70.6 },
+  { name: 'Hatay', x: 52.6, y: 79.4 },
+  { name: 'Kahramanmaraş', x: 55.6, y: 64.2 },
+  { name: 'Gaziantep', x: 57.4, y: 71.8 },
+  { name: 'Kilis', x: 56.8, y: 74.8 },
+  { name: 'Malatya', x: 60.4, y: 57.4 },
+  { name: 'Adıyaman', x: 61.8, y: 65.2 },
+  { name: 'Şanlıurfa', x: 65.6, y: 71.2 },
+  { name: 'Tunceli', x: 66.2, y: 50.8 },
+  { name: 'Elazığ', x: 66.2, y: 56.6 },
+  { name: 'Bingöl', x: 71.6, y: 52.4 },
+  { name: 'Muş', x: 76.2, y: 52.6 },
+  { name: 'Diyarbakır', x: 70.4, y: 61.8 },
+  { name: 'Mardin', x: 73.2, y: 69.2 },
+  { name: 'Batman', x: 75.4, y: 63.8 },
+  { name: 'Bitlis', x: 78.6, y: 57.6 },
+  { name: 'Siirt', x: 78.8, y: 63.2 },
+  { name: 'Şırnak', x: 79.6, y: 68.4 },
+  { name: 'Van', x: 84.4, y: 56.8 },
+  { name: 'Hakkari', x: 85.8, y: 67.2 }
+];
 
 const FALLBACK_QUESTION_CARDS = [
   {
@@ -1599,11 +1757,61 @@ let state = {
   currentWrongPenalty: WRONG_GUESS_PENALTY,
   pendingTactic: null,
   magnifierActive: false,
+  cityNamesVisible: false,
+  cityNamesUsedThisTurn: false,
   soundEnabled: true,
   autoNextTimer: null
 };
 
 const CROWN_SVG = `<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18v2H3v-2zm0-11l5 4 4-6 4 6 5-4-2 9H5L3 7z"/></svg>`;
+
+function renderCityLabels() {
+  const html = TURKEY_CITIES_COORDS.map(c =>
+    `<span class="city-label-tag" style="left:${c.x}%; top:${c.y}%;">${c.name}</span>`
+  ).join('');
+  document.getElementById('city-labels-layer').innerHTML = html;
+  document.getElementById('magnifier-labels-clone').innerHTML = html;
+}
+
+function setCityNamesVisibility(visible) {
+  state.cityNamesVisible = visible;
+  document.getElementById('city-labels-layer').classList.toggle('visible', visible);
+  document.getElementById('magnifier-labels-clone').classList.toggle('visible', visible);
+
+  const btn = document.getElementById('btn-city-names');
+  const label = document.getElementById('city-names-label');
+  btn.classList.toggle('active', visible);
+  if (visible) {
+    label.textContent = 'Şehir İsimleri: Açık';
+  } else if (state.cityNamesUsedThisTurn) {
+    label.textContent = 'Şehir İsimleri: Kapalı';
+  } else {
+    label.textContent = `Şehir İsimleri (-${CITY_NAMES_PENALTY}p)`;
+  }
+}
+
+function toggleCityNames(event) {
+  event.stopPropagation();
+  if (!state.awaitingGuess || !state.activeQuestion) return;
+
+  if (state.fogCurrentTurn) {
+    showToast('Sis Bulutu aktifken bu tur şehir isimleri açılamaz!');
+    return;
+  }
+
+  if (!state.cityNamesVisible) {
+    if (!state.cityNamesUsedThisTurn) {
+      state.cityNamesUsedThisTurn = true;
+      state.currentCardPoints = Math.max(10, state.currentCardPoints - CITY_NAMES_PENALTY);
+      playTone('card');
+      showToast(`Şehir isimleri açıldı! Doğru bilinirse soru puanı <b>${CITY_NAMES_PENALTY} puan</b> düşecek (Güncel ödül: <b>${state.currentCardPoints}p</b>).`);
+    }
+    setCityNamesVisibility(true);
+    updateUI();
+  } else {
+    setCityNamesVisibility(false);
+  }
+}
 
 function getWikipediaUrlForCard(card) {
   const custom = String((card && card.wikipedia) || '').trim();
@@ -1842,6 +2050,8 @@ function initState(sourceLabel = '', keepSavedOpened = false) {
   state.drewActionThisTurn = false;
   state.doubleRiskActive = false;
   state.sharpEyeActive = false;
+  state.cityNamesUsedThisTurn = false;
+  setCityNamesVisibility(false);
   state.pendingTactic = null;
   state.currentCardPoints = 0;
   state.currentPassPenalty = PASS_PENALTY;
@@ -1883,7 +2093,7 @@ function initState(sourceLabel = '', keepSavedOpened = false) {
 
   const infoNote = sourceLabel ? ` (${sourceLabel}: ${QUESTION_CARDS.length} kart)` : '';
   document.getElementById('game-hint').innerHTML =
-    `Sırası gelen oyuncu <b>Kart Çek</b> destesine tıklayarak sorusunu açar${infoNote}. Taktik kartlarına tıklayarak detayını görüp kullanabilirsiniz.`;
+    `Sırası gelen oyuncu <b>Kart Çek</b> destesine tıklayarak sorusunu açar${infoNote}. İsterseniz <b>Şehir İsimleri (-30p)</b> butonundan il adlarını açabilirsiniz.`;
   updateUI();
 }
 
@@ -2080,6 +2290,7 @@ function updateUI() {
   actBtn.classList.toggle('disabled-deck', !state.awaitingGuess || state.drewActionThisTurn || !hasTokens || !handNotFull);
 
   document.getElementById('btn-pass').disabled = !state.awaitingGuess;
+  document.getElementById('btn-city-names').disabled = !state.awaitingGuess || state.fogCurrentTurn;
 }
 
 function setMagnifierState(active) {
@@ -2104,12 +2315,15 @@ function handleMapMove(event) {
   if (!state.magnifierActive || state.fogCurrentTurn) return;
   const frame = document.getElementById('map-frame');
   const lens = document.getElementById('magnifier-lens');
+  const controlsBox = document.getElementById('map-bottom-controls');
   const rect = frame.getBoundingClientRect();
 
   const x = event.clientX - rect.left;
   const y = event.clientY - rect.top;
 
-  if (x > rect.width - 155 && y > rect.height - 48) {
+  const ctrlW = controlsBox ? controlsBox.offsetWidth + 24 : 300;
+  const ctrlH = controlsBox ? controlsBox.offsetHeight + 20 : 52;
+  if (x > rect.width - ctrlW && y > rect.height - ctrlH) {
     lens.style.display = 'none';
     return;
   }
@@ -2123,6 +2337,14 @@ function handleMapMove(event) {
   const bgX = -(x * zoom - lens.offsetWidth / 2);
   const bgY = -(y * zoom - lens.offsetHeight / 2);
   lens.style.backgroundPosition = `${bgX}px ${bgY}px`;
+
+  const labelsClone = document.getElementById('magnifier-labels-clone');
+  if (labelsClone) {
+    labelsClone.style.width = `${rect.width * zoom}px`;
+    labelsClone.style.height = `${rect.height * zoom}px`;
+    labelsClone.style.left = `${bgX}px`;
+    labelsClone.style.top = `${bgY}px`;
+  }
 }
 
 function hideMagnifier() {
@@ -2244,7 +2466,8 @@ function applyHandCard(player, cardIndex) {
   let actionMsg = '';
 
   if (card.reducesPoints) {
-    state.currentCardPoints = rule.hint;
+    const cityPenalty = state.cityNamesUsedThisTurn ? CITY_NAMES_PENALTY : 0;
+    state.currentCardPoints = Math.max(10, rule.hint - cityPenalty);
   }
 
   if (card.type === 'compass') {
@@ -2314,6 +2537,8 @@ function openQuestionCard(level) {
   state.currentCardPoints = rule.base;
   state.currentPassPenalty = PASS_PENALTY;
   state.currentWrongPenalty = WRONG_GUESS_PENALTY;
+  state.cityNamesUsedThisTurn = false;
+  setCityNamesVisibility(false);
   state.isFlipped = false;
   state.canFlip = false;
   state.awaitingGuess = true;
@@ -2512,10 +2737,11 @@ function resolveGuess(isCorrect) {
     updateOpenedCardOutcome(q.id, 'correct');
     addPin(q.x, q.y, q.city, player);
 
+    const hintPenaltyNote = state.cityNamesUsedThisTurn ? ` • İpucu: -${CITY_NAMES_PENALTY}p` : '';
     const reachedGoal = state.scores[player] >= MAX_TRACK_SCORE;
     document.getElementById('game-hint').innerHTML = reachedGoal
-      ? `<b style="color:#ffd166;">DOĞRU CEVAP: ${q.city} (+${totalEarned} Puan${stealNote}) • 1000 PUAN HEDEFİNE ULAŞILDI!</b>`
-      : `<b style="color:#8ce0a8;">DOĞRU CEVAP: ${q.city} (+${totalEarned} Puan${stealNote})</b><br>Sıra otomatik olarak diğer oyuncuya geçiyor...`;
+      ? `<b style="color:#ffd166;">DOĞRU CEVAP: ${q.city} (+${totalEarned} Puan${hintPenaltyNote}${stealNote}) • 1000 PUAN HEDEFİNE ULAŞILDI!</b>`
+      : `<b style="color:#8ce0a8;">DOĞRU CEVAP: ${q.city} (+${totalEarned} Puan${hintPenaltyNote}${stealNote})</b><br>Sıra otomatik olarak diğer oyuncuya geçiyor...`;
   } else {
     state.stealPending[player] = false;
     playTone('wrong');
@@ -2564,6 +2790,8 @@ function nextTurn() {
   state.drewActionThisTurn = false;
   state.doubleRiskActive = false;
   state.sharpEyeActive = false;
+  state.cityNamesUsedThisTurn = false;
+  setCityNamesVisibility(false);
   state.secondChance[state.currentPlayer] = false;
   state.stealPending[state.currentPlayer] = false;
   state.currentCardPoints = 0;
@@ -2659,6 +2887,7 @@ function closeZoomModal() {
   document.getElementById('zoom-modal').classList.remove('open');
 }
 
+renderCityLabels();
 renderTrackMilestones();
 loadCardsFromJson(true);
 </script>
